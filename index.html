@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guess Who</title>
+<title>Guess Who?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -60,7 +60,11 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
 .frameBox{display:flex;justify-content:center;align-items:center;height:min(68vh,760px);background:#141414;border-radius:22px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.25)}
 .frame{position:relative;overflow:hidden}
-.frame img{width:100%;height:100%;display:block;transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.frame img{width:100%;height:100%;display:block;transition:transform 1.6s cubic-bezier(.2,.8,.2,1);user-select:none;-webkit-user-drag:none}
+.frame.drag{cursor:grab;touch-action:none}.frame.drag:active{cursor:grabbing}
+.zoomctl{background:rgba(0,0,0,.18);color:#fff;border-radius:18px;padding:12px 14px;margin-top:14px;display:grid;gap:8px}
+.zr{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.zr button{padding:0;font-size:24px}.zr input{padding:0;border:0;min-height:30px;background:none;accent-color:var(--yel)}
 .side{display:grid;gap:14px}
 .timer{position:relative;width:180px;height:180px;margin:0 auto}
 .timer svg{transform:rotate(-90deg)}
@@ -93,7 +97,7 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
 <div id="host" class="hide">
   <div class="wrap">
     <div class="top">
-      <div class="logo">Guess <span>Who</span></div>
+      <div class="logo">Guess <span>Who?</span></div>
       <div class="row" id="hostNav"></div>
     </div>
 
@@ -157,6 +161,11 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
               <div class="n" id="tNum">15</div>
             </div>
             <div class="stat" style="margin-top:14px"><b id="ansCount">0</b>answers in</div>
+            <div class="zoomctl">
+              <div class="row" style="justify-content:space-between"><b>Zoom</b><span id="zLbl" style="font:700 22px Fredoka">4×</span></div>
+              <div class="zr"><button class="ghost" id="zOut" aria-label="Zoom out">−</button><input type="range" id="zRange" min="1" max="10" step="0.5" value="4" aria-label="Zoom level"><button class="ghost" id="zIn" aria-label="Zoom in">+</button></div>
+              <div style="font-size:13px;opacity:.9">Drag the picture to move the spot. Keys: + / − and arrows.</div>
+            </div>
             <button class="ghost" id="skipBtn" style="width:100%;margin-top:12px">End timer now</button>
           </div>
           <div id="revealWrap" class="hide side">
@@ -207,7 +216,7 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
     <div class="pbar"><span id="pMe"></span><span id="pScore"></span></div>
 
     <div class="pscreen" id="pJoin">
-      <div class="logo" style="text-align:center">Guess <span>Who</span></div>
+      <div class="logo" style="text-align:center">Guess <span>Who?</span></div>
       <div class="panel" style="display:grid;gap:12px">
         <label style="font-weight:800">Game PIN<input id="pinIn" inputmode="numeric" autocomplete="off" placeholder="4-digit PIN"></label>
         <label style="font-weight:800">Your name<input id="nameIn" maxlength="20" autocomplete="nickname" placeholder="e.g. Grade 10 Bea"></label>
@@ -388,7 +397,7 @@ if (IS_HOST) {
           <select data-k="role">${ROLES.map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select>
           <button class="del">Remove</button>
         </div>
-        <label>Zoom <span class="zv">${p.zoom}×</span><input data-k="zoom" type="range" min="2" max="8" step="0.5" value="${p.zoom}" style="padding:0;border:0;min-height:30px"></label>
+        <label>Zoom <span class="zv">${p.zoom}×</span><input data-k="zoom" type="range" min="1" max="10" step="0.5" value="${p.zoom}" style="padding:0;border:0;min-height:30px"></label>
         <span class="muted fh" style="font-size:12px">${p.fx==null?'Random spot each game. Tap the photo to pick one.':'Zoom spot set. Tap the photo again to move it.'}</span>
       </div>`).join('');
     box.querySelectorAll('.pc').forEach(el => {
@@ -541,9 +550,9 @@ if (IS_HOST) {
     show(['timerWrap'], true); show(['revealWrap'], false);
     const img = $('qImg');
     img.style.transition = 'none';
-    img.style.transformOrigin = `${ph.fx*100}% ${ph.fy*100}%`;
-    img.style.transform = `scale(${ph.zoom})`;
     img.src = ph.url;
+    applyZoom();
+    $('frame').classList.add('drag');
     layoutFrame(ph);
     $('ansCount').textContent = '0';
     game.qStart = performance.now();
@@ -561,6 +570,50 @@ if (IS_HOST) {
   }
   $('skipBtn').onclick = () => endQuestion();
 
+  /* --- live zoom controls (host only, during a question) --- */
+  function applyZoom(){
+    const ph = game.order[game.qi], img = $('qImg');
+    img.style.transformOrigin = `${ph.fx*100}% ${ph.fy*100}%`;
+    img.style.transform = `scale(${ph.zoom})`;
+    $('zRange').value = ph.zoom; $('zLbl').textContent = ph.zoom + '×';
+  }
+  let saveT;
+  function keepZoom(){   // remember the host's adjustment for next time
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      const ph = game.order[game.qi], orig = photos.find(p => p.id === ph.id);
+      if (orig){ orig.zoom = ph.zoom; orig.fx = ph.fx; orig.fy = ph.fy; save(orig); }
+    }, 400);
+  }
+  function setZoom(z){
+    if (game.phase !== 'question') return;
+    const ph = game.order[game.qi];
+    ph.zoom = Math.max(1, Math.min(10, Math.round(z*2)/2));
+    applyZoom(); keepZoom();
+  }
+  function nudge(dx, dy){
+    if (game.phase !== 'question') return;
+    const ph = game.order[game.qi];
+    ph.fx = Math.max(0, Math.min(1, ph.fx + dx)); ph.fy = Math.max(0, Math.min(1, ph.fy + dy));
+    applyZoom(); keepZoom();
+  }
+  $('zIn').onclick = () => setZoom(game.order[game.qi].zoom + .5);
+  $('zOut').onclick = () => setZoom(game.order[game.qi].zoom - .5);
+  $('zRange').oninput = e => setZoom(+e.target.value);
+  {
+    const fr = $('frame'); let last = null;
+    fr.addEventListener('pointerdown', e => { if (game.phase !== 'question') return; last = {x:e.clientX, y:e.clientY}; fr.setPointerCapture(e.pointerId); });
+    fr.addEventListener('pointermove', e => {
+      if (!last || game.phase !== 'question') return;
+      const ph = game.order[game.qi], k = Math.max(ph.zoom - 1, .25);
+      nudge(-(e.clientX - last.x) / fr.clientWidth / k, -(e.clientY - last.y) / fr.clientHeight / k);
+      last = {x:e.clientX, y:e.clientY};
+    });
+    const up = () => last = null;
+    fr.addEventListener('pointerup', up); fr.addEventListener('pointercancel', up);
+    fr.addEventListener('wheel', e => { if (game.phase !== 'question') return; e.preventDefault(); setZoom(game.order[game.qi].zoom + (e.deltaY < 0 ? .5 : -.5)); }, {passive:false});
+  }
+
   function endQuestion(){
     if (game.phase !== 'question') return;
     clearInterval(game.timer);
@@ -570,6 +623,7 @@ if (IS_HOST) {
     show(['timerWrap'], false); show(['revealWrap'], true);
     $('ansName').textContent = ph.name;
     const img = $('qImg');
+    $('frame').classList.remove('drag');
     requestAnimationFrame(() => { img.style.transition = ''; img.style.transform = 'scale(1)'; });
     renderAnswers(); broadcast();
   }
@@ -621,7 +675,13 @@ if (IS_HOST) {
 
   addEventListener('resize', () => { if (game.order && game.phase!=='lobby') layoutFrame(game.order[game.qi]); });
   addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT') return;
+    if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+    if (game.phase === 'question'){
+      const step = .03 / Math.max(game.order[game.qi].zoom - 1, .5);
+      const map = {'+':[.5],'=':[.5],'-':[-.5],'_':[-.5],ArrowLeft:[0,-step,0],ArrowRight:[0,step,0],ArrowUp:[0,0,-step],ArrowDown:[0,0,step]};
+      const m = map[e.key];
+      if (m){ e.preventDefault(); if (m.length===1) setZoom(game.order[game.qi].zoom + m[0]); else nudge(m[1], m[2]); return; }
+    }
     if (e.key === 'Enter' || e.key === ' '){
       e.preventDefault();
       if (game.phase==='question') endQuestion();
