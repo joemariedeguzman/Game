@@ -146,6 +146,30 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
       </div>
     </section>
 
+    <!-- ready: player list before the first question -->
+    <section id="hReady" class="hide">
+      <div class="readyTop">
+        <div>
+          <h2 style="font-size:clamp(36px,5.5vw,60px);color:#fff">Players</h2>
+          <div style="color:#fff;font-weight:800;font-size:20px" id="rCount"></div>
+        </div>
+        <div class="readyPin">Still joining? PIN <b id="rPin"></b></div>
+      </div>
+      <div class="rGrid" id="rGrid"></div>
+      <div class="row" style="justify-content:center;margin-top:24px">
+        <button class="ghost" id="rBack">Back to setup</button>
+        <button class="yel" id="goBtn" style="font-size:22px;padding:16px 36px">Start</button>
+      </div>
+    </section>
+    <style>
+    .readyTop{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+    .readyPin{background:#fff;border-radius:16px;padding:10px 18px;font-weight:800;font-size:18px}
+    .readyPin b{font:700 34px Fredoka;margin-left:6px;letter-spacing:.05em}
+    .rGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+    .rp{background:#fff;border-radius:16px;padding:14px 16px;font:600 clamp(20px,2.4vw,26px) Fredoka;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.15);overflow-wrap:anywhere;animation:pop .4s both}
+    .rp.off{opacity:.5}
+    </style>
+
     <!-- question / reveal -->
     <section id="hPlay" class="hide">
       <div class="qhead">
@@ -515,6 +539,7 @@ if (IS_HOST) {
   function renderLobby(){
     const list = [...players.values()];
     $('pCount').textContent = `(${list.length})`;
+    renderReady();
     $('pChips').innerHTML = list.length ? list.map(p=>`<span class="chip ${p.conn&&p.conn.open?'':'off'}">${esc(p.name)}</span>`).join('') : '<span class="muted">Waiting for players…</span>';
     updateStart();
   }
@@ -526,7 +551,7 @@ if (IS_HOST) {
 
   /* --- game flow --- */
   const game = {phase:'lobby', qi:0, order:null, secs:15, qStart:0, timer:null};
-  function screen(id){ ['hSetup','hPlay','hBoard','hFinal'].forEach(s => $(s).classList.toggle('hide', s!==id)); window.scrollTo(0,0); }
+  function screen(id){ ['hSetup','hReady','hPlay','hBoard','hFinal'].forEach(s => $(s).classList.toggle('hide', s!==id)); window.scrollTo(0,0); }
 
   $('startBtn').onclick = () => {
     let list = photos.filter(p=>p.name.trim()).map(p => ({...p}));
@@ -534,8 +559,18 @@ if (IS_HOST) {
     list.forEach(p => { if (p.fx==null){ p.fx = +(0.3+Math.random()*.4).toFixed(3); p.fy = +(0.25+Math.random()*.4).toFixed(3); } });
     game.order = list; game.secs = Math.max(5, Math.min(60, +$('secs').value || 15)); game.qi = 0;
     players.forEach(p => { p.results = []; p.prevRank = null; });
-    startQuestion();
+    game.phase = 'ready'; screen('hReady'); renderReady(); broadcast();
   };
+  function renderReady(){
+    if (game.phase !== 'ready') return;
+    const list = [...players.values()];
+    const on = list.filter(p => p.conn && p.conn.open).length;
+    $('rPin').textContent = code || '';
+    $('rCount').textContent = list.length ? `${on} player${on===1?'':'s'} ready · ${game.order.length} question${game.order.length===1?'':'s'}` : 'Waiting for players to join…';
+    $('rGrid').innerHTML = list.map((p,i) => `<div class="rp ${p.conn&&p.conn.open?'':'off'}" style="animation-delay:${i*40}ms">${esc(p.name)}</div>`).join('');
+  }
+  $('goBtn').onclick = () => { if (game.phase === 'ready') startQuestion(); };
+  $('rBack').onclick = () => { game.phase = 'lobby'; game.order = null; screen('hSetup'); renderLobby(); broadcast(); };
 
   function layoutFrame(ph){
     const box = $('frameBox'), W = box.clientWidth, H = box.clientHeight, s = Math.min(W/ph.w, H/ph.h);
@@ -684,7 +719,8 @@ if (IS_HOST) {
     }
     if (e.key === 'Enter' || e.key === ' '){
       e.preventDefault();
-      if (game.phase==='question') endQuestion();
+      if (game.phase==='ready') startQuestion();
+      else if (game.phase==='question') endQuestion();
       else if (game.phase==='reveal') $('toBoard').click();
       else if (game.phase==='board') $('nextBtn').click();
     }
@@ -752,8 +788,9 @@ else {
 
   function render(d){
     st = d;
-    $('pScore').textContent = d.phase==='lobby' ? '' : `${d.score} pts`;
+    $('pScore').textContent = d.phase==='lobby' || d.phase==='ready' ? '' : `${d.score} pts`;
     clearInterval(tTimer);
+    if (d.phase === 'ready'){ $('waitBig').textContent = 'Get ready'; $('waitSub').textContent = 'The game is about to start. Watch the big screen.'; go('pWait'); return; }
     if (d.phase === 'lobby'){ $('waitBig').textContent = "You're in"; $('waitSub').textContent = 'Look at the big screen. The game starts soon.'; go('pWait'); return; }
     if (d.phase === 'question'){
       if (d.answered != null){ $('lockedTxt').textContent = d.answered || '(blank)'; go('pLocked'); return; }
