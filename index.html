@@ -369,14 +369,37 @@ const sfx = (() => {
     if (ac.state !== 'running') ac.resume().catch(()=>{});
     return ac;
   }
+  /* Safari on iPhone/iPad mutes web-audio sounds when the ring/silent switch is on silent.
+     Telling Safari this page "plays media" (and keeping a silent <audio> running) makes it
+     use the media channel instead, the same one videos use, so the switch no longer mutes it. */
+  let keepAlive = null;
+  function mediaMode(){
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+    if (keepAlive) { if (keepAlive.paused) keepAlive.play().catch(()=>{}); return; }
+    try {
+      const n = 8000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+      const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0,'RIFF'); v.setUint32(4, 36 + n, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+      v.setUint32(24,8000,true); v.setUint32(28,8000,true); v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,'data'); v.setUint32(40,n,true);
+      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      keepAlive = new Audio(URL.createObjectURL(new Blob([buf], {type:'audio/wav'})));
+      keepAlive.loop = true; keepAlive.setAttribute('playsinline', ''); keepAlive.volume = 0.01;
+      keepAlive.play().catch(()=>{});
+    } catch {}
+  }
   function unlock(){
+    if (!on) return;
+    mediaMode();
     const a = ctx(); if (!a) return;
     try { const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); } catch {}
     readyCbs.splice(0).forEach(f => f());
   }
+  /* Safari pauses ("interrupts") audio when the screen locks or you switch apps: wake it up again */
+  const wake = () => { if (ac && ac.state !== 'running' && document.visibilityState === 'visible') ac.resume().catch(()=>{}); if (keepAlive && on) keepAlive.play().catch(()=>{}); };
+  document.addEventListener('visibilitychange', wake); addEventListener('focus', wake); addEventListener('pageshow', wake);
   const readyCbs = [];
   ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev => addEventListener(ev, unlock, true));
-  const ok = () => on && ac && ac.state === 'running';
+  const ok = () => { if (on && ac && ac.state !== 'running') ac.resume().catch(()=>{}); return on && ac && ac.state === 'running'; };
   function tone(f, d=.15, type='sine', v=.2, when=0, slide=0, dest){
     if (!ok()) return;
     const a = ac, t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
@@ -418,7 +441,7 @@ const sfx = (() => {
   }
 
   return {
-    set on(v){ on = v; if (!v) stopNow(); else if (musicWanted && musicOn && !loopT) playLoop(); }, get on(){ return on; },
+    set on(v){ on = v; if (!v){ stopNow(); if (keepAlive) keepAlive.pause(); } else { if (ac) mediaMode(); if (musicWanted && musicOn && !loopT) playLoop(); } }, get on(){ return on; },
     get running(){ return !!ac && ac.state === 'running'; },
     unlock,
     set music(v){ musicOn = v; if (!v) stopNow(); else if (musicWanted && !loopT) playLoop(); }, get music(){ return musicOn; },
