@@ -228,7 +228,10 @@ body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,2
             <div class="fast hide" id="fastBox"></div>
             <div class="alist" id="alist"></div>
             <div class="muted" style="color:#fff;font-size:13px">Tap ✓ / ✗ to fix a wrong mark (typos, nicknames).</div>
-            <button class="yel" id="toBoard" style="font-size:18px">Show standings</button>
+            <div class="row" style="flex-wrap:nowrap">
+              <button class="ghost" id="toBoard" style="flex:1;padding:12px 10px">Show standings</button>
+              <button class="yel" id="skipNext" style="flex:1;padding:12px 10px">Next question</button>
+            </div>
           </div>
         </div>
       </div>
@@ -826,6 +829,7 @@ if (IS_HOST) {
     if (game.phase !== 'question') return;
     clearInterval(game.timer);
     game.phase = 'reveal';
+    $('skipNext').textContent = game.qi === game.order.length-1 ? 'Show winners' : 'Next question';
     const ph = game.order[game.qi];
     $('qTitle').textContent = 'Time\u2019s up';
     show(['timerWrap'], false); show(['revealWrap'], true);
@@ -897,6 +901,12 @@ if (IS_HOST) {
       if (k < 1) requestAnimationFrame(f);
     })(t0);
   }
+  /* skip the standings: straight from the reveal to the next question (or the winners) */
+  $('skipNext').onclick = () => {
+    if (game.phase !== 'reveal') return;
+    if (game.qi < game.order.length-1){ game.qi++; startQuestion(); }
+    else finish();
+  };
   $('nextBtn').onclick = () => {
     if (game.phase !== 'board') return;
     if (game.qi < game.order.length-1){ game.qi++; startQuestion(); }
@@ -952,7 +962,7 @@ if (IS_HOST) {
       e.preventDefault();
       if (game.phase==='ready'){ if (connectedCount()) startQuestion(); }
       else if (game.phase==='question') endQuestion();
-      else if (game.phase==='reveal') $('toBoard').click();
+      else if (game.phase==='reveal') $(e.key === ' ' ? 'skipNext' : 'toBoard').click();
       else if (game.phase==='board') $('nextBtn').click();
     }
   });
