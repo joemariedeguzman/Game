@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guess Who</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#ff4b2b;--red2:#d93415;--yel:#ffd23f;--ink:#1b1b1f;--paper:#fff8ec;--ok:#1fa45a;--bad:#e0243a;--mute:#6b6670;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:700 16px Nunito,sans-serif;border:0;border-radius:14px;padding:12px 20px;min-height:44px;cursor:pointer;background:var(--ink);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+button.yel{background:var(--yel);color:var(--ink)}
+button.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid #d9d2c6;border-radius:12px;background:#fff;color:var(--ink);min-height:44px;width:100%}
+.hide{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px}
+.panel{background:var(--paper);border-radius:22px;padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.logo{color:#fff;font-size:clamp(32px,5vw,52px);font-family:Fredoka;font-weight:700;text-shadow:0 4px 0 var(--red2)}
+.logo span{color:var(--yel)}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= HOST ================= -->
+<style>
+#host .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px}
+@media(max-width:860px){.lobby{grid-template-columns:minmax(0,1fr)}}
+.joinbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#qr{background:#fff;padding:10px;border-radius:14px;width:180px;height:180px}
+#qr img,#qr canvas{width:160px!important;height:160px!important}
+.code{font:700 clamp(48px,7vw,84px)/1 Fredoka;letter-spacing:.06em}
+.url{word-break:break-all;font-weight:800}
+.warn{background:#fff1c2;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.chip.off{opacity:.45}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
+.pc{background:#fff;border-radius:16px;padding:10px;display:grid;gap:8px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.pc .th{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#222;cursor:crosshair}
+.pc .th img{width:100%;height:100%;object-fit:contain;display:block}
+.pc .dot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid var(--yel);border-radius:50%;box-shadow:0 0 0 2px #000;pointer-events:none}
+.pc .pv{aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#222;position:relative}
+.pc .pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc label{font-size:13px;color:var(--mute);font-weight:800}
+.pc .r2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.pc .del{background:#fff;color:var(--bad);box-shadow:none;border:2px solid #f2c9cf;padding:8px 12px}
+.drop{border:3px dashed #e0b9a8;border-radius:16px;padding:18px;text-align:center;background:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.frameBox{display:flex;justify-content:center;align-items:center;height:min(68vh,760px);background:#141414;border-radius:22px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.frame{position:relative;overflow:hidden}
+.frame img{width:100%;height:100%;display:block;transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.side{display:grid;gap:14px}
+.timer{position:relative;width:180px;height:180px;margin:0 auto}
+.timer svg{transform:rotate(-90deg)}
+.timer .n{position:absolute;inset:0;display:grid;place-items:center;font:700 72px Fredoka;color:#fff}
+.stat{background:rgba(0,0,0,.18);color:#fff;border-radius:18px;padding:14px 16px;text-align:center}
+.stat b{display:block;font:700 44px/1 Fredoka}
+.qhead{color:#fff;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.qhead h2{font-size:clamp(32px,4.5vw,52px)}
+.tag{background:var(--yel);color:var(--ink);border-radius:999px;padding:4px 14px;font-weight:800;font-size:16px}
+.answer{background:var(--yel);border-radius:18px;padding:14px 18px;text-align:center}
+.answer .big{font-size:clamp(32px,4vw,48px)}
+.alist{background:var(--paper);border-radius:18px;padding:12px;max-height:46vh;overflow:auto;display:grid;gap:6px}
+.ai{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:6px 8px;font-size:15px}
+.ai .mk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;cursor:pointer;border:0;padding:0;min-height:0;box-shadow:none}
+.ai .who{font-weight:800}.ai .txt{color:var(--mute);overflow-wrap:anywhere}
+.board{max-width:900px;margin:0 auto;display:grid;gap:10px}
+.br{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:10px 16px;box-shadow:0 4px 0 rgba(0,0,0,.15);animation:pop .4s both}
+.br .rk{font:700 34px Fredoka;text-align:center}
+.br .nm{font:600 clamp(20px,2.6vw,28px) Fredoka;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br .pt{font:700 clamp(22px,2.8vw,32px) Fredoka}
+.br .mv{font-size:14px;font-weight:800;margin-left:8px}
+.br.first{background:var(--yel)}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}}
+.center{text-align:center;color:#fff}
+.podium{display:flex;justify-content:center;align-items:end;gap:14px;margin:28px 0}
+.pod{width:min(30vw,220px);text-align:center;color:#fff}
+.pod .blk{background:var(--yel);color:var(--ink);border-radius:16px 16px 0 0;display:grid;place-items:center;font:700 56px Fredoka}
+.pod .pn{font:600 clamp(18px,2.4vw,28px) Fredoka;margin-bottom:6px;overflow-wrap:anywhere}
+</style>
+<div id="host" class="hide">
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">Guess <span>Who</span></div>
+      <div class="row" id="hostNav"></div>
+    </div>
+
+    <!-- setup / lobby -->
+    <section id="hSetup">
+      <div class="lobby">
+        <div class="panel">
+          <h3>Join on your phone</h3>
+          <div class="joinbox" style="margin-top:10px">
+            <div id="qr"></div>
+            <div>
+              <div class="muted" style="font-weight:800">Game PIN</div>
+              <div class="code" id="pin">····</div>
+              <div class="url" id="joinUrl"></div>
+              <div class="muted" id="netStatus" style="font-size:14px">Connecting…</div>
+            </div>
+          </div>
+          <div class="warn hide" id="fileWarn">This file is opened from your computer, so phones can't reach the link above. Upload it to a website (e.g. GitHub Pages) and open it from there with <b>#host</b> at the end of the address.</div>
+          <h3 style="margin-top:18px">Players <span id="pCount" class="muted">(0)</span></h3>
+          <div class="chips" id="pChips"><span class="muted">Waiting for players…</span></div>
+          <div class="row" style="margin-top:18px">
+            <label class="muted" style="font-weight:800">Seconds per question</label>
+            <input id="secs" type="number" min="5" max="60" value="15" style="width:90px">
+            <label class="row" style="gap:6px;font-weight:800"><input type="checkbox" id="shuffle" checked style="width:22px;min-height:22px"> Shuffle</label>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="yel" id="startBtn" style="font-size:20px;padding:14px 28px">Start game</button>
+            <span class="muted" id="startHint" style="font-size:14px"></span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="row" style="justify-content:space-between">
+            <h3>Photos <span class="muted" id="phCount">(0)</span></h3>
+            <div class="row">
+              <button class="ghost" id="sampleBtn">Add sample faces</button>
+              <button class="ghost" id="clearBtn">Remove all</button>
+            </div>
+          </div>
+          <label class="drop" id="drop" style="display:block;margin-top:12px;cursor:pointer">
+            <b>Tap to add photos</b> or drop them here<br>
+            <span class="muted" style="font-size:14px">Name files like <b>Juan Dela Cruz - Teacher.jpg</b> and the name and role fill in automatically. Tap a photo to choose the spot to zoom into.</span>
+            <input type="file" id="fileIn" accept="image/*" multiple class="hide">
+          </label>
+          <div class="photos" id="photos"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- question / reveal -->
+    <section id="hPlay" class="hide">
+      <div class="qhead">
+        <div><div id="qNum" style="font-weight:800;opacity:.9"></div><h2 id="qTitle">Who is this?</h2></div>
+        <span class="tag" id="qRole"></span>
+      </div>
+      <div class="stage">
+        <div class="frameBox" id="frameBox"><div class="frame" id="frame"><img id="qImg" alt="Mystery photo"></div></div>
+        <div class="side">
+          <div id="timerWrap">
+            <div class="timer">
+              <svg width="180" height="180"><circle cx="90" cy="90" r="80" stroke="rgba(0,0,0,.2)" stroke-width="16" fill="none"/><circle id="tArc" cx="90" cy="90" r="80" stroke="#ffd23f" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="502.65"/></svg>
+              <div class="n" id="tNum">15</div>
+            </div>
+            <div class="stat" style="margin-top:14px"><b id="ansCount">0</b>answers in</div>
+            <button class="ghost" id="skipBtn" style="width:100%;margin-top:12px">End timer now</button>
+          </div>
+          <div id="revealWrap" class="hide side">
+            <div class="answer"><div class="muted" style="font-weight:800">It's</div><div class="big" id="ansName"></div></div>
+            <div class="alist" id="alist"></div>
+            <div class="muted" style="color:#fff;font-size:13px">Tap ✓ / ✗ to fix a wrong mark (typos, nicknames).</div>
+            <button class="yel" id="toBoard" style="font-size:18px">Show standings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- standings -->
+    <section id="hBoard" class="hide">
+      <h2 class="center" style="font-size:clamp(32px,5vw,52px);margin-bottom:18px" id="bTitle">Standings</h2>
+      <div class="board" id="board"></div>
+      <div class="row" style="justify-content:center;margin-top:20px"><button class="yel" id="nextBtn" style="font-size:20px;padding:14px 28px">Next question</button></div>
+    </section>
+
+    <!-- final -->
+    <section id="hFinal" class="hide">
+      <h2 class="center" style="font-size:clamp(36px,6vw,60px)">Final results</h2>
+      <div class="podium" id="podium"></div>
+      <div class="board" id="finalBoard"></div>
+      <div class="row" style="justify-content:center;margin-top:20px"><button class="yel" id="againBtn">Back to lobby</button></div>
+    </section>
+  </div>
+</div>
+
+<!-- ================= PLAYER ================= -->
+<style>
+#player{min-height:100%;display:flex;flex-direction:column}
+#player .wrap{max-width:520px;width:100%;flex:1;display:flex;flex-direction:column;gap:16px;padding-top:24px}
+.pbar{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800}
+.pscreen{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.pbig{font:700 clamp(30px,9vw,44px)/1.05 Fredoka;color:#fff;text-align:center}
+.psub{color:#fff;text-align:center;opacity:.92;font-weight:700}
+.tbar{height:14px;background:rgba(0,0,0,.2);border-radius:99px;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--yel);width:100%}
+#ansIn{font-size:22px;padding:16px;min-height:60px;text-align:center}
+.res{border-radius:22px;padding:26px 18px;text-align:center;color:#fff}
+.res.ok{background:var(--ok)}.res.no{background:var(--bad)}
+.res .big{font-size:42px}
+.pts{font:700 30px Fredoka}
+</style>
+<div id="player" class="hide">
+  <div class="wrap">
+    <div class="pbar"><span id="pMe"></span><span id="pScore"></span></div>
+
+    <div class="pscreen" id="pJoin">
+      <div class="logo" style="text-align:center">Guess <span>Who</span></div>
+      <div class="panel" style="display:grid;gap:12px">
+        <label style="font-weight:800">Game PIN<input id="pinIn" inputmode="numeric" autocomplete="off" placeholder="4-digit PIN"></label>
+        <label style="font-weight:800">Your name<input id="nameIn" maxlength="20" autocomplete="nickname" placeholder="e.g. Grade 10 Bea"></label>
+        <button class="yel" id="joinBtn" style="font-size:20px">Join</button>
+        <div id="joinErr" style="color:var(--bad);font-weight:800;text-align:center"></div>
+      </div>
+    </div>
+
+    <div class="pscreen hide" id="pWait">
+      <div class="pbig" id="waitBig">You're in</div>
+      <div class="psub" id="waitSub">Look at the big screen. The game starts soon.</div>
+    </div>
+
+    <div class="pscreen hide" id="pAsk">
+      <div class="tbar"><i id="pT"></i></div>
+      <div class="psub" id="pQ"></div>
+      <div class="pbig">Who is it?</div>
+      <form id="ansForm" style="display:grid;gap:12px">
+        <input id="ansIn" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="Type the name">
+        <button class="yel" style="font-size:22px;min-height:60px">Submit</button>
+      </form>
+    </div>
+
+    <div class="pscreen hide" id="pLocked">
+      <div class="pbig">Locked in</div>
+      <div class="panel" style="text-align:center;font:600 26px Fredoka" id="lockedTxt"></div>
+      <div class="psub">Wait for the reveal on the big screen.</div>
+    </div>
+
+    <div class="pscreen hide" id="pResult">
+      <div class="res" id="resBox"><div class="big" id="resBig"></div><div class="pts" id="resPts"></div></div>
+      <div class="psub" id="resAns"></div>
+      <div class="pbig" id="resRank"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const PREFIX = 'whosthatface-v1-';
+const $ = id => document.getElementById(id);
+const show = (ids, on) => ids.forEach(i => $(i).classList.toggle('hide', !on));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IS_HOST = location.hash === '#host';
+
+/* ---------- name matching ---------- */
+const TITLES = new Set(['mr','mrs','ms','miss','dr','sir','maam','madam','mam','teacher','tchr','prof','coach','engr','atty','tita','tito','kuya','ate','fr']);
+function norm(s){
+  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    .replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w => w && !TITLES.has(w)).join(' ');
+}
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let p=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}
+  return p[n];
+}
+function isCorrect(answer, photo){
+  const a = norm(answer); if(!a) return false;
+  const targets = [photo.name, ...String(photo.aliases||'').split(',')].map(norm).filter(Boolean);
+  for(const t of targets){
+    const variants = [t, t.split(' ').filter(w=>w.length>1).join(' ')];
+    const w = t.split(' '); if(w.length>2) variants.push(w[0]+' '+w[w.length-1]);
+    for(const v of variants){
+      if(a===v) return true;
+      if(lev(a,v) <= Math.min(3, Math.floor(v.length/4))) return true;
+    }
+  }
+  return false;
+}
+
+/* ================================================================
+   HOST
+   ================================================================ */
+if (IS_HOST) {
+  $('host').classList.remove('hide');
+  document.body.style.background = 'var(--red)';
+
+  /* --- photo storage (IndexedDB) --- */
+  let dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('whosthatface', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('photos', {keyPath:'id'});
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }).catch(() => null);
+  async function dbAll(){ const d=await dbp; if(!d) return []; return new Promise(r=>{const q=d.transaction('photos').objectStore('photos').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([]);}); }
+  async function dbPut(o){ const d=await dbp; if(!d) return; d.transaction('photos','readwrite').objectStore('photos').put(o); }
+  async function dbDel(id){ const d=await dbp; if(!d) return; d.transaction('photos','readwrite').objectStore('photos').delete(id); }
+
+  let photos = [];   // {id,name,role,aliases,zoom,fx,fy,blob,url,w,h}
+  const ROLES = ['Teacher','Student','Staff'];
+
+  async function loadPhotos(){
+    photos = (await dbAll()).sort((a,b)=>a.order-b.order);
+    photos.forEach(p => p.url = URL.createObjectURL(p.blob));
+    renderPhotos();
+  }
+  function save(p){ const {url, ...rest} = p; dbPut(rest); }
+
+  function parseName(file){
+    let base = file.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();
+    let role = 'Teacher';
+    const m = base.match(/\s*[-–(]\s*(teacher|student|staff)\s*\)?\s*$/i);
+    if (m){ role = m[1][0].toUpperCase()+m[1].slice(1).toLowerCase(); base = base.slice(0, m.index).trim(); }
+    if (/^(img|dsc|pxl|photo|image|screenshot)[\s\-_]?\d/i.test(base) || /^\d+$/.test(base)) base = '';
+    return {name: base, role};
+  }
+  function shrink(file){
+    return new Promise((res) => {
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, 1600/Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        c.toBlob(b => res({blob:b, w:c.width, h:c.height}), 'image/jpeg', .88);
+        URL.revokeObjectURL(img.src);
+      };
+      img.onerror = () => res(null);
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  async function addFiles(files){
+    let order = photos.length ? Math.max(...photos.map(p=>p.order))+1 : 0;
+    for (const f of files){
+      if (!f.type.startsWith('image/')) continue;
+      const s = await shrink(f); if(!s) continue;
+      const {name, role} = parseName(f);
+      const p = {id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()), order: order++, name, role, aliases:'', zoom:4, fx:null, fy:null, ...s};
+      p.url = URL.createObjectURL(p.blob); photos.push(p); save(p);
+    }
+    renderPhotos();
+  }
+  $('fileIn').onchange = e => { addFiles([...e.target.files]); e.target.value=''; };
+  const drop = $('drop');
+  drop.ondragover = e => { e.preventDefault(); drop.style.background='#fff1c2'; };
+  drop.ondragleave = () => drop.style.background='';
+  drop.ondrop = e => { e.preventDefault(); drop.style.background=''; addFiles([...e.dataTransfer.files]); };
+  $('clearBtn').onclick = () => {
+    if (!photos.length) return;
+    if ($('clearBtn').dataset.sure !== '1'){ $('clearBtn').dataset.sure='1'; $('clearBtn').textContent='Tap again to confirm'; setTimeout(()=>{$('clearBtn').dataset.sure='';$('clearBtn').textContent='Remove all';},3000); return; }
+    photos.forEach(p => dbDel(p.id)); photos = []; renderPhotos();
+    $('clearBtn').dataset.sure=''; $('clearBtn').textContent='Remove all';
+  };
+
+  /* sample cartoon faces so the game can be tested before real photos are added */
+  $('sampleBtn').onclick = async () => {
+    const people = [['Ms. Ana Reyes','Teacher','#f4c7a1','#3b2416','#e36b8a'],['Sir Ben Cruz','Teacher','#c98f65','#111','#2b7de9'],['Carlo Santos','Student','#e8b48c','#5a3418','#1fa45a'],['Mang Dodong','Staff','#b07850','#888','#f08c1f']];
+    const files = [];
+    for (const [n, role, skin, hair, shirt] of people){
+      const c = document.createElement('canvas'); c.width=800; c.height=800; const g=c.getContext('2d');
+      g.fillStyle='#bfe3ff'; g.fillRect(0,0,800,800);
+      g.fillStyle=shirt; g.beginPath(); g.ellipse(400,820,300,200,0,0,7); g.fill();
+      g.fillStyle=skin; g.fillRect(350,520,100,90);
+      g.beginPath(); g.ellipse(400,380,190,230,0,0,7); g.fill();
+      g.fillStyle=hair; g.beginPath(); g.ellipse(400,230,200,110,0,Math.PI,0); g.fill(); g.fillRect(200,220,40,140); g.fillRect(560,220,40,140);
+      g.fillStyle='#fff'; [330,470].forEach(x=>{g.beginPath();g.ellipse(x,370,34,24,0,0,7);g.fill();});
+      g.fillStyle='#2a1a10'; [330,470].forEach(x=>{g.beginPath();g.arc(x+4,372,14,0,7);g.fill();});
+      g.strokeStyle=hair; g.lineWidth=10; g.lineCap='round'; [330,470].forEach(x=>{g.beginPath();g.moveTo(x-34,320);g.lineTo(x+34,316);g.stroke();});
+      g.strokeStyle='#8a4b2a'; g.lineWidth=8; g.beginPath(); g.moveTo(400,390); g.lineTo(385,460); g.lineTo(410,465); g.stroke();
+      g.strokeStyle='#a2333f'; g.lineWidth=10; g.beginPath(); g.arc(400,480,60,.2*Math.PI,.8*Math.PI); g.stroke();
+      const b = await new Promise(r=>c.toBlob(r,'image/png'));
+      files.push(new File([b], `${n} - ${role}.png`, {type:'image/png'}));
+    }
+    addFiles(files);
+  };
+
+  function renderPhotos(){
+    $('phCount').textContent = `(${photos.length})`;
+    const box = $('photos');
+    box.innerHTML = photos.map(p => `
+      <div class="pc" data-id="${p.id}">
+        <div class="th"><img src="${p.url}" alt=""><div class="dot ${p.fx==null?'hide':''}"></div></div>
+        <div class="pv"><img alt=""></div>
+        <label>Name<input data-k="name" value="${esc(p.name)}" placeholder="Full name"></label>
+        <label>Also accept (comma-separated)<input data-k="aliases" value="${esc(p.aliases)}" placeholder="e.g. Sir Ben, Benjie"></label>
+        <div class="r2">
+          <select data-k="role">${ROLES.map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select>
+          <button class="del">Remove</button>
+        </div>
+        <label>Zoom <span class="zv">${p.zoom}×</span><input data-k="zoom" type="range" min="2" max="8" step="0.5" value="${p.zoom}" style="padding:0;border:0;min-height:30px"></label>
+        <span class="muted fh" style="font-size:12px">${p.fx==null?'Random spot each game. Tap the photo to pick one.':'Zoom spot set. Tap the photo again to move it.'}</span>
+      </div>`).join('');
+    box.querySelectorAll('.pc').forEach(el => {
+      const p = photos.find(x => x.id === el.dataset.id);
+      paintCard(el, p);
+      el.querySelectorAll('[data-k]').forEach(inp => inp.addEventListener('input', () => {
+        const k = inp.dataset.k; p[k] = k==='zoom' ? +inp.value : inp.value;
+        if (k==='zoom') el.querySelector('.zv').textContent = p.zoom+'×';
+        paintCard(el, p); save(p); updateStart();
+      }));
+      el.querySelector('.del').onclick = () => { photos = photos.filter(x=>x!==p); dbDel(p.id); renderPhotos(); };
+      el.querySelector('.th').onclick = ev => {
+        const img = el.querySelector('.th img'), r = img.getBoundingClientRect();
+        const s = Math.min(r.width/p.w, r.height/p.h), dw=p.w*s, dh=p.h*s, ox=(r.width-dw)/2, oy=(r.height-dh)/2;
+        const x = (ev.clientX - r.left - ox)/dw, y = (ev.clientY - r.top - oy)/dh;
+        if (x<0||x>1||y<0||y>1) return;
+        p.fx = +x.toFixed(3); p.fy = +y.toFixed(3); save(p); paintCard(el,p);
+        el.querySelector('.fh').textContent = 'Zoom spot set. Tap the photo again to move it.';
+      };
+    });
+    updateStart();
+  }
+  function paintCard(el, p){
+    const dot = el.querySelector('.dot'), th = el.querySelector('.th');
+    if (p.fx!=null){
+      const W=th.clientWidth||200, H=th.clientHeight||200, s=Math.min(W/p.w,H/p.h);
+      dot.style.left = ((W-p.w*s)/2 + p.fx*p.w*s)+'px'; dot.style.top = ((H-p.h*s)/2 + p.fy*p.h*s)+'px'; dot.classList.remove('hide');
+    }
+    const pv = el.querySelector('.pv img'); pv.src = p.url;
+    const fx = p.fx ?? .5, fy = p.fy ?? .4;
+    pv.style.objectPosition = `${fx*100}% ${fy*100}%`; pv.style.transformOrigin = `${fx*100}% ${fy*100}%`; pv.style.transform = `scale(${p.zoom/1.6})`;
+  }
+
+  /* --- networking --- */
+  let peer, code;
+  const players = new Map();   // key -> {name, conn, results:[], prevRank}
+  const keyOf = n => norm(n) || n.toLowerCase();
+
+  function startPeer(){
+    code = (() => { try { return localStorage.getItem('wtf-pin'); } catch { return null; } })() || String(Math.floor(1000+Math.random()*9000));
+    peer = new Peer(PREFIX + code, {debug:0});
+    peer.on('open', () => {
+      try { localStorage.setItem('wtf-pin', code); } catch {}
+      $('pin').textContent = code;
+      const url = location.origin + location.pathname + '?pin=' + code;
+      $('joinUrl').textContent = url.replace(/^https?:\/\//,'');
+      $('netStatus').textContent = 'Online and ready';
+      $('qr').innerHTML = '';
+      if (window.QRCode) new QRCode($('qr'), {text:url, width:160, height:160, correctLevel: QRCode.CorrectLevel.M});
+      $('fileWarn').classList.toggle('hide', location.protocol !== 'file:');
+    });
+    peer.on('error', e => {
+      if (e.type === 'unavailable-id'){ try{localStorage.removeItem('wtf-pin');}catch{} peer.destroy(); setTimeout(startPeer, 300); return; }
+      $('netStatus').textContent = 'Connection problem (' + e.type + '). Retrying…';
+    });
+    peer.on('disconnected', () => { $('netStatus').textContent='Reconnecting…'; setTimeout(()=>{ try{peer.reconnect();}catch{} }, 1500); });
+    peer.on('connection', conn => {
+      conn.on('data', d => onPlayerMsg(conn, d));
+      conn.on('close', () => { for (const p of players.values()) if (p.conn===conn) p.conn=null; renderLobby(); });
+    });
+  }
+  if (!window.Peer){ $('netStatus').textContent = 'Could not load the connection library. Check the internet connection and reload.'; }
+  else startPeer();
+
+  function onPlayerMsg(conn, d){
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'join'){
+      const name = String(d.name||'').trim().slice(0,20);
+      if (!name) return conn.send({type:'error', msg:'Please enter a name.'});
+      const k = keyOf(name);
+      let p = players.get(k);
+      if (p && p.conn && p.conn.open && p.conn !== conn && p.token !== d.token) return conn.send({type:'error', msg:'That name is taken. Try another.'});
+      if (!p){
+        if (game.phase !== 'lobby' && game.phase !== 'final' && !d.token) {} // late joiners allowed
+        p = {name, results:[], prevRank:null, token:d.token}; players.set(k, p);
+      }
+      p.conn = conn; p.token = d.token;
+      conn.send({type:'joined', name:p.name});
+      sendState(p); renderLobby(); return;
+    }
+    const p = [...players.values()].find(x => x.conn === conn); if (!p) return;
+    if (d.type === 'answer' && game.phase === 'question' && d.q === game.qi && !p.results[game.qi]){
+      const elapsed = (performance.now() - game.qStart)/1000;
+      if (elapsed > game.secs + 1) return;
+      const text = String(d.text||'').slice(0,40);
+      const ph = game.order[game.qi];
+      const ok = isCorrect(text, ph);
+      p.results[game.qi] = {text, t: Math.min(elapsed, game.secs), correct: ok, points: ok ? pts(elapsed) : 0};
+      sendState(p);
+      $('ansCount').textContent = answeredCount();
+      if (answeredCount() >= connectedCount() && connectedCount() > 0) endQuestion();
+    }
+  }
+  const pts = t => Math.round(1000 * (1 - Math.min(t, game.secs)/game.secs/2));
+  const score = p => p.results.reduce((s,r) => s + (r ? r.points : 0), 0);
+  const connectedCount = () => [...players.values()].filter(p=>p.conn && p.conn.open).length;
+  const answeredCount = () => [...players.values()].filter(p=>p.results[game.qi]).length;
+  function ranked(){
+    const arr = [...players.values()].map(p => ({p, s:score(p)})).sort((a,b)=>b.s-a.s || a.p.name.localeCompare(b.p.name));
+    let last=-1, rank=0; arr.forEach((x,i)=>{ if(x.s!==last){rank=i+1; last=x.s;} x.rank=rank; });
+    return arr;
+  }
+
+  function sendState(p){
+    if (!p.conn || !p.conn.open) return;
+    const r = game.order ? p.results[game.qi] : null;
+    const rk = ranked().find(x=>x.p===p);
+    const msg = {type:'state', phase:game.phase, q:game.qi, total:game.order?game.order.length:0, score:score(p), rank:rk?rk.rank:null, players:players.size};
+    if (game.phase==='question'){ msg.remaining = Math.max(0, game.secs - (performance.now()-game.qStart)/1000); msg.secs=game.secs; msg.role = game.order[game.qi].role; msg.answered = r ? r.text : null; }
+    if (game.phase==='reveal' || game.phase==='board'){ msg.correctName = game.order[game.qi].name; msg.mine = r || null; }
+    try { p.conn.send(msg); } catch {}
+  }
+  const broadcast = () => players.forEach(sendState);
+
+  function renderLobby(){
+    const list = [...players.values()];
+    $('pCount').textContent = `(${list.length})`;
+    $('pChips').innerHTML = list.length ? list.map(p=>`<span class="chip ${p.conn&&p.conn.open?'':'off'}">${esc(p.name)}</span>`).join('') : '<span class="muted">Waiting for players…</span>';
+    updateStart();
+  }
+  function updateStart(){
+    const ready = photos.filter(p=>p.name.trim());
+    $('startBtn').disabled = !ready.length;
+    $('startHint').textContent = !photos.length ? 'Add photos first.' : ready.length < photos.length ? `${photos.length-ready.length} photo(s) without a name will be skipped.` : `${ready.length} question(s) ready.`;
+  }
+
+  /* --- game flow --- */
+  const game = {phase:'lobby', qi:0, order:null, secs:15, qStart:0, timer:null};
+  function screen(id){ ['hSetup','hPlay','hBoard','hFinal'].forEach(s => $(s).classList.toggle('hide', s!==id)); window.scrollTo(0,0); }
+
+  $('startBtn').onclick = () => {
+    let list = photos.filter(p=>p.name.trim()).map(p => ({...p}));
+    if ($('shuffle').checked) list.sort(() => Math.random()-.5);
+    list.forEach(p => { if (p.fx==null){ p.fx = +(0.3+Math.random()*.4).toFixed(3); p.fy = +(0.25+Math.random()*.4).toFixed(3); } });
+    game.order = list; game.secs = Math.max(5, Math.min(60, +$('secs').value || 15)); game.qi = 0;
+    players.forEach(p => { p.results = []; p.prevRank = null; });
+    startQuestion();
+  };
+
+  function layoutFrame(ph){
+    const box = $('frameBox'), W = box.clientWidth, H = box.clientHeight, s = Math.min(W/ph.w, H/ph.h);
+    $('frame').style.width = ph.w*s+'px'; $('frame').style.height = ph.h*s+'px';
+  }
+  function startQuestion(){
+    const ph = game.order[game.qi];
+    game.phase = 'question'; screen('hPlay');
+    $('qNum').textContent = `Question ${game.qi+1} of ${game.order.length}`;
+    $('qTitle').textContent = 'Who is this?';
+    $('qRole').textContent = ph.role;
+    show(['timerWrap'], true); show(['revealWrap'], false);
+    const img = $('qImg');
+    img.style.transition = 'none';
+    img.style.transformOrigin = `${ph.fx*100}% ${ph.fy*100}%`;
+    img.style.transform = `scale(${ph.zoom})`;
+    img.src = ph.url;
+    layoutFrame(ph);
+    $('ansCount').textContent = '0';
+    game.qStart = performance.now();
+    broadcast();
+    clearInterval(game.timer);
+    const arc = $('tArc'), C = 502.65;
+    const tick = () => {
+      const left = Math.max(0, game.secs - (performance.now()-game.qStart)/1000);
+      $('tNum').textContent = Math.ceil(left);
+      arc.style.strokeDashoffset = C * (1 - left/game.secs);
+      arc.style.stroke = left <= 5 ? '#fff' : '#ffd23f';
+      if (left <= 0) endQuestion();
+    };
+    tick(); game.timer = setInterval(tick, 100);
+  }
+  $('skipBtn').onclick = () => endQuestion();
+
+  function endQuestion(){
+    if (game.phase !== 'question') return;
+    clearInterval(game.timer);
+    game.phase = 'reveal';
+    const ph = game.order[game.qi];
+    $('qTitle').textContent = 'Time\u2019s up';
+    show(['timerWrap'], false); show(['revealWrap'], true);
+    $('ansName').textContent = ph.name;
+    const img = $('qImg');
+    requestAnimationFrame(() => { img.style.transition = ''; img.style.transform = 'scale(1)'; });
+    renderAnswers(); broadcast();
+  }
+  function renderAnswers(){
+    const ph = game.order[game.qi];
+    const rows = [...players.values()].map(p => ({p, r:p.results[game.qi]})).sort((a,b) => (b.r?.correct?1:0)-(a.r?.correct?1:0) || (a.r?.t??99)-(b.r?.t??99));
+    $('alist').innerHTML = rows.length ? rows.map(({p,r},i) => `
+      <div class="ai"><button class="mk" data-i="${i}" style="background:${r&&r.correct?'var(--ok)':'var(--bad)'}" aria-label="Toggle correct">${r&&r.correct?'✓':'✗'}</button>
+      <div><div class="who">${esc(p.name)}</div><div class="txt">${r ? esc(r.text)||'(blank)' : 'No answer'}</div></div>
+      <div style="font-weight:800">${r&&r.correct?'+'+r.points:''}</div></div>`).join('') : '<div class="muted">No players yet.</div>';
+    $('alist').querySelectorAll('.mk').forEach(b => b.onclick = () => {
+      const {p} = rows[+b.dataset.i];
+      let r = p.results[game.qi];
+      if (!r) r = p.results[game.qi] = {text:'', t:game.secs, correct:false, points:0};
+      r.correct = !r.correct; r.points = r.correct ? pts(r.t) : 0;
+      renderAnswers(); broadcast();
+    });
+  }
+
+  $('toBoard').onclick = () => {
+    game.phase = 'board'; screen('hBoard');
+    const last = game.qi === game.order.length-1;
+    $('bTitle').textContent = last ? 'Standings before the final reveal' : `Standings after question ${game.qi+1}`;
+    $('nextBtn').textContent = last ? 'Show final results' : 'Next question';
+    const rk = ranked();
+    $('board').innerHTML = rk.slice(0,10).map((x,i) => {
+      const r = x.p.results[game.qi];
+      const mv = x.p.prevRank==null ? '' : x.p.prevRank > x.rank ? `<span class="mv" style="color:var(--ok)">▲${x.p.prevRank-x.rank}</span>` : x.p.prevRank < x.rank ? `<span class="mv" style="color:var(--bad)">▼${x.rank-x.p.prevRank}</span>` : '';
+      return `<div class="br ${x.rank===1?'first':''}" style="animation-delay:${i*60}ms"><div class="rk">${x.rank}</div><div class="nm">${esc(x.p.name)}${mv}</div><div class="pt">${x.s}${r&&r.correct?` <span style="font-size:15px;color:var(--ok)">+${r.points}</span>`:''}</div></div>`;
+    }).join('') || '<div class="center">No players joined.</div>';
+    if (rk.length > 10) $('board').insertAdjacentHTML('beforeend', `<div class="center" style="font-weight:800">+ ${rk.length-10} more players</div>`);
+    rk.forEach(x => x.p.prevRank = x.rank);
+    broadcast();
+  };
+  $('nextBtn').onclick = () => {
+    if (game.qi < game.order.length-1){ game.qi++; startQuestion(); }
+    else finish();
+  };
+  function finish(){
+    game.phase = 'final'; screen('hFinal');
+    const rk = ranked();
+    const pod = [rk[1], rk[0], rk[2]];
+    const hts = [150, 210, 110];
+    $('podium').innerHTML = pod.map((x,i) => x ? `<div class="pod"><div class="pn">${esc(x.p.name)}</div><div style="font-weight:800;margin-bottom:6px">${x.s} pts</div><div class="blk" style="height:${hts[i]}px">${x.rank}</div></div>` : '<div class="pod"></div>').join('');
+    $('finalBoard').innerHTML = rk.slice(3).map(x => `<div class="br"><div class="rk">${x.rank}</div><div class="nm">${esc(x.p.name)}</div><div class="pt">${x.s}</div></div>`).join('');
+    broadcast();
+  }
+  $('againBtn').onclick = () => { game.phase='lobby'; game.order=null; players.forEach(p=>{p.results=[];p.prevRank=null;}); screen('hSetup'); renderLobby(); broadcast(); };
+
+  addEventListener('resize', () => { if (game.order && game.phase!=='lobby') layoutFrame(game.order[game.qi]); });
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      if (game.phase==='question') endQuestion();
+      else if (game.phase==='reveal') $('toBoard').click();
+      else if (game.phase==='board') $('nextBtn').click();
+    }
+  });
+
+  loadPhotos(); renderLobby();
+}
+
+/* ================================================================
+   PLAYER
+   ================================================================ */
+else {
+  $('player').classList.remove('hide');
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('pin')) $('pinIn').value = qs.get('pin');
+  try { $('nameIn').value = localStorage.getItem('wtf-name') || ''; } catch {}
+  let token; try { token = sessionStorage.getItem('wtf-token'); if(!token){ token = Math.random().toString(36).slice(2); sessionStorage.setItem('wtf-token', token); } } catch { token = Math.random().toString(36).slice(2); }
+
+  let peer = null, conn = null, me = null, pin = null, st = null, tTimer = null, deadline = 0, wantConnected = false;
+  const SCREENS = ['pJoin','pWait','pAsk','pLocked','pResult'];
+  const go = id => SCREENS.forEach(s => $(s).classList.toggle('hide', s!==id));
+
+  $('joinBtn').onclick = () => {
+    pin = $('pinIn').value.replace(/\D/g,''); const name = $('nameIn').value.trim();
+    if (pin.length !== 4) return $('joinErr').textContent = 'Enter the 4-digit PIN from the big screen.';
+    if (!name) return $('joinErr').textContent = 'Enter your name.';
+    if (!window.Peer) return $('joinErr').textContent = 'No internet connection. Reload and try again.';
+    try { localStorage.setItem('wtf-name', name); } catch {}
+    me = name; $('joinErr').textContent = 'Joining…'; $('joinBtn').disabled = true; wantConnected = true;
+    connect();
+  };
+
+  function connect(){
+    if (!peer || peer.destroyed){
+      peer = new Peer({debug:0});
+      peer.on('open', dial);
+      peer.on('error', e => {
+        if (e.type === 'peer-unavailable'){
+          if (!st){ $('joinErr').textContent = 'Game not found. Check the PIN.'; $('joinBtn').disabled=false; wantConnected=false; }
+          else retry();
+        } else retry();
+      });
+      peer.on('disconnected', () => { try{peer.reconnect();}catch{} });
+    } else dial();
+  }
+  function dial(){
+    conn = peer.connect(PREFIX + pin, {reliable:true});
+    conn.on('open', () => conn.send({type:'join', name:me, token}));
+    conn.on('data', onHost);
+    conn.on('close', retry);
+  }
+  let retrying = false;
+  function retry(){
+    if (!wantConnected || retrying) return; retrying = true;
+    if (st){ $('waitBig').textContent = 'Reconnecting…'; $('waitSub').textContent = 'Hold on, getting you back in.'; go('pWait'); }
+    setTimeout(() => { retrying = false; if (!conn || !conn.open) connect(); }, 2000);
+  }
+
+  function onHost(d){
+    if (!d || typeof d!=='object') return;
+    if (d.type === 'error'){ $('joinErr').textContent = d.msg; $('joinBtn').disabled=false; wantConnected=false; go('pJoin'); return; }
+    if (d.type === 'joined'){ me = d.name; $('pMe').textContent = me; return; }
+    if (d.type === 'state') render(d);
+  }
+
+  function render(d){
+    st = d;
+    $('pScore').textContent = d.phase==='lobby' ? '' : `${d.score} pts`;
+    clearInterval(tTimer);
+    if (d.phase === 'lobby'){ $('waitBig').textContent = "You're in"; $('waitSub').textContent = 'Look at the big screen. The game starts soon.'; go('pWait'); return; }
+    if (d.phase === 'question'){
+      if (d.answered != null){ $('lockedTxt').textContent = d.answered || '(blank)'; go('pLocked'); return; }
+      const fresh = $('pAsk').classList.contains('hide') || $('pAsk').dataset.q !== String(d.q);
+      $('pAsk').dataset.q = d.q;
+      $('pQ').textContent = `Question ${d.q+1} of ${d.total} · ${d.role}`;
+      deadline = Date.now() + d.remaining*1000;
+      if (fresh){ $('ansIn').value=''; go('pAsk'); setTimeout(()=>$('ansIn').focus(), 50); }
+      const tick = () => {
+        const left = Math.max(0, deadline - Date.now());
+        $('pT').style.width = (left/(d.secs*1000)*100)+'%';
+        if (left <= 0){ clearInterval(tTimer); submit(); }
+      };
+      tick(); tTimer = setInterval(tick, 100); return;
+    }
+    if (d.phase === 'reveal' || d.phase === 'board'){
+      const m = d.mine, ok = m && m.correct;
+      $('resBox').className = 'res ' + (ok ? 'ok' : 'no');
+      $('resBig').textContent = ok ? 'Correct' : (m ? 'Not quite' : 'No answer');
+      $('resPts').textContent = ok ? '+' + m.points : '+0';
+      $('resAns').textContent = `It's ${d.correctName}`;
+      $('resRank').textContent = d.phase === 'board' && d.rank ? `You're #${d.rank} of ${d.players}` : '';
+      go('pResult'); return;
+    }
+    if (d.phase === 'final'){
+      $('waitBig').textContent = d.rank ? `You finished #${d.rank}` : 'Game over';
+      $('waitSub').textContent = `${d.score} points. Thanks for playing.`;
+      go('pWait');
+    }
+  }
+  let sentFor = -1;
+  function submit(){
+    if (!st || st.phase!=='question' || sentFor === st.q) return;
+    sentFor = st.q;
+    const text = $('ansIn').value.trim();
+    $('ansIn').blur();
+    $('lockedTxt').textContent = text || '(blank)'; go('pLocked');
+    try { conn.send({type:'answer', q:st.q, text}); } catch {}
+  }
+  $('ansForm').onsubmit = e => { e.preventDefault(); if ($('ansIn').value.trim()) submit(); };
+}
+}
+</script>
+</body>
+</html>
