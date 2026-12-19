@@ -54,8 +54,8 @@ body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,2
 .lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px}
 @media(max-width:860px){.lobby{grid-template-columns:minmax(0,1fr)}}
 .joinbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-#qr{background:#fff;padding:10px;border-radius:14px;width:180px;height:180px}
-#qr img,#qr canvas{width:160px!important;height:160px!important}
+#qr{background:#fff;padding:12px;border-radius:16px;width:284px;height:284px;margin-top:8px}
+#qr img,#qr canvas{width:260px!important;height:260px!important}
 .code{font:700 clamp(48px,7vw,84px)/1 Fredoka;letter-spacing:.06em}
 .url{word-break:break-all;font-weight:800}
 .warn{background:#fff1c2;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
@@ -129,28 +129,18 @@ body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,2
     <section id="hSetup">
       <div class="lobby">
         <div class="panel">
-          <h3>Join on your phone</h3>
-          <div class="joinbox" style="margin-top:10px">
-            <div id="qr"></div>
-            <div>
-              <div class="muted" style="font-weight:800">Game PIN</div>
-              <div class="code" id="pin">····</div>
-              <div class="url" id="joinUrl"></div>
-              <div class="muted" id="netStatus" style="font-size:14px">Connecting…</div>
-            </div>
-          </div>
-          <div class="warn hide" id="fileWarn">This file is opened from your computer, so phones can't reach the link above. Upload it to a website (e.g. GitHub Pages) and open it from there with <b>#host</b> at the end of the address.</div>
-          <h3 style="margin-top:18px">Players <span id="pCount" class="muted">(0)</span></h3>
-          <div class="chips" id="pChips"><span class="muted">Waiting for players…</span></div>
-          <div class="row" style="margin-top:18px">
+          <h3>Game settings</h3>
+          <div class="row" style="margin-top:12px">
             <label class="muted" style="font-weight:800">Seconds per question</label>
             <input id="secs" type="number" min="5" max="60" value="15" style="width:90px">
             <label class="row" style="gap:6px;font-weight:800"><input type="checkbox" id="shuffle" checked style="width:22px;min-height:22px"> Shuffle</label>
           </div>
-          <div class="row" style="margin-top:14px">
+          <p class="muted" style="font-size:14px;margin:14px 0 0">Add the photos, then press <b>Start game</b>. The next screen shows the QR code and PIN for players to join, and a live list of who has joined. The first question only starts when you press <b>Start</b> there.</p>
+          <div class="row" style="margin-top:16px">
             <button class="yel" id="startBtn" style="font-size:20px;padding:14px 28px">Start game</button>
             <span class="muted" id="startHint" style="font-size:14px"></span>
           </div>
+          <div class="muted" id="netStatus2" style="font-size:14px;margin-top:12px">Connecting to the game server…</div>
         </div>
         <div class="panel">
           <div class="row" style="justify-content:space-between">
@@ -172,20 +162,37 @@ body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,2
 
     <!-- ready: player list before the first question -->
     <section id="hReady" class="hide">
-      <div class="readyTop">
-        <div>
-          <h2 style="font-size:clamp(36px,5.5vw,60px);color:#fff">Players</h2>
-          <div style="color:#fff;font-weight:800;font-size:20px" id="rCount"></div>
+      <div class="jgrid">
+        <div class="panel jpanel">
+          <h3 style="font-size:26px">Scan to join</h3>
+          <div id="qr"></div>
+          <div class="muted" style="font-weight:800;margin-top:6px">or go to</div>
+          <div class="url" id="joinUrl"></div>
+          <div class="muted" style="font-weight:800;margin-top:10px">and enter Game PIN</div>
+          <div class="code" id="pin">······</div>
+          <div class="muted" id="netStatus" style="font-size:14px">Connecting…</div>
+          <div class="warn hide" id="fileWarn">This file is opened from your computer, so phones can't reach the link above. Upload it to a website (e.g. GitHub Pages) and open it from there with <b>#host</b> at the end of the address.</div>
         </div>
-        <div class="readyPin">Still joining? PIN <b id="rPin"></b></div>
-      </div>
-      <div class="rGrid" id="rGrid"></div>
-      <div class="row" style="justify-content:center;margin-top:24px">
-        <button class="ghost" id="rBack">Back to setup</button>
-        <button class="yel" id="goBtn" style="font-size:22px;padding:16px 36px">Start</button>
+        <div>
+          <div class="readyTop">
+            <div>
+              <h2 style="font-size:clamp(36px,5.5vw,60px);color:#fff">Players</h2>
+              <div style="color:#fff;font-weight:800;font-size:20px" id="rCount"></div>
+            </div>
+          </div>
+          <div class="rGrid" id="rGrid"></div>
+          <div class="row" style="justify-content:center;margin-top:24px">
+            <button class="ghost" id="rBack">Back to setup</button>
+            <button class="yel" id="goBtn" style="font-size:22px;padding:16px 36px">Start</button>
+          </div>
+          <div class="center" id="goHint" style="font-weight:800;margin-top:8px"></div>
+        </div>
       </div>
     </section>
     <style>
+    .jgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
+    @media(max-width:860px){.jgrid{grid-template-columns:minmax(0,1fr)}}
+    .jpanel{text-align:center;display:grid;justify-items:center;gap:4px}
     .readyTop{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
     .readyPin{background:#fff;border-radius:16px;padding:10px 18px;font-weight:800;font-size:18px}
     .readyPin b{font:700 34px Fredoka;margin-left:6px;letter-spacing:.05em}
@@ -268,7 +275,7 @@ body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,2
     <div class="pscreen" id="pJoin">
       <div class="logo" style="text-align:center">Guess <span>Who?</span></div>
       <div class="panel" style="display:grid;gap:12px">
-        <label style="font-weight:800">Game PIN<input id="pinIn" inputmode="numeric" autocomplete="off" placeholder="4-digit PIN"></label>
+        <label style="font-weight:800">Game PIN<input id="pinIn" inputmode="numeric" autocomplete="off" placeholder="6-digit PIN" maxlength="6"></label>
         <label style="font-weight:800">Your name<input id="nameIn" maxlength="20" autocomplete="nickname" placeholder="e.g. Grade 10 Bea"></label>
         <button class="yel" id="joinBtn" style="font-size:20px">Join</button>
         <div id="joinErr" style="color:var(--bad);font-weight:800;text-align:center"></div>
@@ -310,12 +317,21 @@ body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,2
   </div>
 </div>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
 <script>
 {
-const PREFIX = 'whosthatface-v1-';
+const TOPIC = 'guesswho-ph-v2/';
+const BROKERS = window.GW_BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+function netConnect(url, onMsg, onState){
+  const c = mqtt.connect(url, {clientId:'gw_' + Math.random().toString(36).slice(2,12), keepalive:20, reconnectPeriod:2000, connectTimeout:8000, clean:true});
+  c.on('connect', () => onState(true));
+  c.on('close', () => onState(false));
+  c.on('error', () => {});
+  c.on('message', (t, m) => { let d; try { d = JSON.parse(m.toString()); } catch { return; } onMsg(t, d); });
+  return c;
+}
 const $ = id => document.getElementById(id);
 const show = (ids, on) => ids.forEach(i => $(i).classList.toggle('hide', !on));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -548,54 +564,76 @@ if (IS_HOST) {
     pv.style.objectPosition = `${fx*100}% ${fy*100}%`; pv.style.transformOrigin = `${fx*100}% ${fy*100}%`; pv.style.transform = `scale(${p.zoom/1.6})`;
   }
 
-  /* --- networking --- */
-  let peer, code;
-  const players = new Map();   // key -> {name, conn, results:[], prevRank}
+  /* --- networking: relayed through a public MQTT server over secure WebSockets,
+         so it works on school Wi-Fi and mobile data (no direct phone-to-laptop link) --- */
+  let code;
+  const clients = [];
+  const players = new Map();   // key -> {name, pid, seen, results:[], prevRank}
   const keyOf = n => norm(n) || n.toLowerCase();
+  const online = p => p && Date.now() - (p.seen||0) < 15000;
 
-  function startPeer(){
-    code = (() => { try { return localStorage.getItem('wtf-pin'); } catch { return null; } })() || String(Math.floor(1000+Math.random()*9000));
-    peer = new Peer(PREFIX + code, {debug:0});
-    peer.on('open', () => {
-      try { localStorage.setItem('wtf-pin', code); } catch {}
-      $('pin').textContent = code;
-      const url = location.origin + location.pathname + '?pin=' + code;
-      $('joinUrl').textContent = url.replace(/^https?:\/\//,'');
-      $('netStatus').textContent = 'Online and ready';
-      $('qr').innerHTML = '';
-      if (window.QRCode) new QRCode($('qr'), {text:url, width:160, height:160, correctLevel: QRCode.CorrectLevel.M});
-      $('fileWarn').classList.toggle('hide', location.protocol !== 'file:');
-    });
-    peer.on('error', e => {
-      if (e.type === 'unavailable-id'){ try{localStorage.removeItem('wtf-pin');}catch{} peer.destroy(); setTimeout(startPeer, 300); return; }
-      $('netStatus').textContent = 'Connection problem (' + e.type + '). Retrying…';
-    });
-    peer.on('disconnected', () => { $('netStatus').textContent='Reconnecting…'; setTimeout(()=>{ try{peer.reconnect();}catch{} }, 1500); });
-    peer.on('connection', conn => {
-      conn.on('data', d => onPlayerMsg(conn, d));
-      conn.on('close', () => { for (const p of players.values()) if (p.conn===conn) p.conn=null; renderLobby(); });
+  function drawJoin(){
+    const url = location.origin + location.pathname + '?pin=' + code;
+    $('pin').textContent = code;
+    $('joinUrl').textContent = url.replace(/^https?:\/\//,'');
+    $('qr').innerHTML = '';
+    if (window.QRCode) new QRCode($('qr'), {text:url, width:260, height:260, correctLevel: QRCode.CorrectLevel.M});
+    $('fileWarn').classList.toggle('hide', location.protocol !== 'file:');
+  }
+  function netPaint(){
+    const n = clients.filter(c => c.connected).length;
+    const txt = !window.mqtt ? 'Could not load the connection library. Check the internet connection and reload.'
+      : n ? 'Online and ready' : 'Connecting to the game server…';
+    $('netStatus').textContent = txt; $('netStatus2').textContent = txt;
+    $('netStatus').style.color = $('netStatus2').style.color = n ? 'var(--ok)' : '';
+  }
+  function startNet(){
+    code = (() => { try { const c = localStorage.getItem('gw-pin'); return /^\d{6}$/.test(c) ? c : null; } catch { return null; } })()
+      || String(Math.floor(100000 + Math.random()*900000));
+    try { localStorage.setItem('gw-pin', code); } catch {}
+    drawJoin(); netPaint();
+    if (!window.mqtt) return;
+    BROKERS.forEach(u => {
+      const c = netConnect(u, (t, d) => onPlayerMsg(d), ok => { if (ok) c.subscribe(TOPIC + code + '/up'); netPaint(); });
+      clients.push(c);
     });
   }
-  if (!window.Peer){ $('netStatus').textContent = 'Could not load the connection library. Check the internet connection and reload.'; }
-  else startPeer();
+  function sendPid(pid, msg){
+    const s = JSON.stringify(msg);
+    clients.forEach(c => { if (c.connected) c.publish(TOPIC + code + '/p/' + pid, s); });
+  }
+  const sendTo = (p, msg) => sendPid(p.pid, msg);
+  startNet();
 
-  function onPlayerMsg(conn, d){
-    if (!d || typeof d !== 'object') return;
+  /* heartbeat: re-send everyone's state (covers dropped messages) and refresh who is online */
+  let onlineSig = '';
+  setInterval(() => {
+    broadcast();
+    const sig = [...players.values()].map(p => online(p) ? 1 : 0).join('');
+    if (sig !== onlineSig){ onlineSig = sig; renderLobby(); }
+  }, 4000);
+
+  function onPlayerMsg(d){
+    if (!d || typeof d !== 'object' || typeof d.pid !== 'string') return;
+    const pid = d.pid.slice(0, 40);
     if (d.type === 'join'){
       const name = String(d.name||'').trim().slice(0,20);
-      if (!name) return conn.send({type:'error', msg:'Please enter a name.'});
+      if (!name) return sendPid(pid, {type:'error', msg:'Please enter a name.'});
       const k = keyOf(name);
       let p = players.get(k);
-      if (p && p.conn && p.conn.open && p.conn !== conn && p.token !== d.token) return conn.send({type:'error', msg:'That name is taken. Try another.'});
-      if (!p){
-        if (game.phase !== 'lobby' && game.phase !== 'final' && !d.token) {} // late joiners allowed
-        p = {name, results:[], prevRank:null, token:d.token}; players.set(k, p);
-      }
-      p.conn = conn; p.token = d.token;
-      conn.send({type:'joined', name:p.name});
-      sendState(p); renderLobby(); return;
+      if (p && p.pid !== pid && online(p)) return sendPid(pid, {type:'error', msg:'That name is taken. Try another.'});
+      for (const [k2, q] of players) if (k2 !== k && q.pid === pid && !q.results.some(Boolean)) players.delete(k2);  // renamed before playing
+      if (!p){ p = {name, results:[], prevRank:null}; players.set(k, p); }
+      const isNew = !online(p);
+      p.pid = pid; p.seen = Date.now();
+      sendTo(p, {type:'joined', name:p.name});
+      sendState(p);
+      if (isNew){ renderLobby(); if (game.phase === 'ready') sfx.blip(); }
+      return;
     }
-    const p = [...players.values()].find(x => x.conn === conn); if (!p) return;
+    const p = [...players.values()].find(x => x.pid === pid); if (!p) return sendPid(pid, {type:'rejoin'});
+    const was = online(p); p.seen = Date.now(); if (!was) renderLobby();
+    if (d.type === 'ping') return;
     if (d.type === 'answer' && game.phase === 'question' && d.q === game.qi && !p.results[game.qi]){
       const elapsed = (performance.now() - game.qStart)/1000;
       if (elapsed > game.secs + 1) return;
@@ -623,7 +661,7 @@ if (IS_HOST) {
     players.forEach(p => { const r = p.results[qi]; if (r && r.correct && (!best || r.t < best.r.t)) best = {p, r}; });
     return best;
   }
-  const connectedCount = () => [...players.values()].filter(p=>p.conn && p.conn.open).length;
+  const connectedCount = () => [...players.values()].filter(online).length;
   const answeredCount = () => [...players.values()].filter(p=>p.results[game.qi]).length;
   function ranked(){
     const arr = [...players.values()].map(p => ({p, ...tally(p)})).sort((a,b)=> b.s-a.s || a.tt-b.tt || a.p.name.localeCompare(b.p.name));
@@ -632,7 +670,7 @@ if (IS_HOST) {
   }
 
   function sendState(p){
-    if (!p.conn || !p.conn.open) return;
+    if (!online(p)) return;
     const r = game.order ? p.results[game.qi] : null;
     const rk = ranked().find(x=>x.p===p);
     const t = tally(p);
@@ -644,15 +682,12 @@ if (IS_HOST) {
       msg.mine = r ? {text:r.text, t:r.t, correct:r.correct, points:r.points} : null;
       const f = fastestOf(game.qi); msg.fastest = !!(f && f.p === p); msg.streak = streakOf(p);
     }
-    try { p.conn.send(msg); } catch {}
+    sendTo(p, msg);
   }
   const broadcast = () => players.forEach(sendState);
 
   function renderLobby(){
-    const list = [...players.values()];
-    $('pCount').textContent = `(${list.length})`;
     renderReady();
-    $('pChips').innerHTML = list.length ? list.map(p=>`<span class="chip ${p.conn&&p.conn.open?'':'off'}">${esc(p.name)}</span>`).join('') : '<span class="muted">Waiting for players…</span>';
     updateStart();
   }
   function updateStart(){
@@ -676,12 +711,15 @@ if (IS_HOST) {
   function renderReady(){
     if (game.phase !== 'ready') return;
     const list = [...players.values()];
-    const on = list.filter(p => p.conn && p.conn.open).length;
-    $('rPin').textContent = code || '';
-    $('rCount').textContent = list.length ? `${on} player${on===1?'':'s'} ready · ${game.order.length} question${game.order.length===1?'':'s'}` : 'Waiting for players to join…';
-    $('rGrid').innerHTML = list.map((p,i) => `<div class="rp ${p.conn&&p.conn.open?'':'off'}" style="animation-delay:${i*40}ms">${esc(p.name)}</div>`).join('');
+    const on = list.filter(online).length;
+    $('rCount').textContent = on ? `${on} player${on===1?'':'s'} joined · ${game.order.length} question${game.order.length===1?'':'s'}` : 'Waiting for players to join…';
+    $('rGrid').innerHTML = list.map(p => `<div class="rp ${online(p)?'':'off'}" style="${shownNames.has(p.name)?'animation:none':''}">${esc(p.name)}</div>`).join('');
+    list.forEach(p => shownNames.add(p.name));
+    $('goBtn').disabled = !on;
+    $('goHint').textContent = on ? 'Press Start when everyone has joined.' : '';
   }
-  $('goBtn').onclick = () => { if (game.phase === 'ready') startQuestion(); };
+  const shownNames = new Set();
+  $('goBtn').onclick = () => { if (game.phase === 'ready' && connectedCount()) startQuestion(); };
   $('rBack').onclick = () => { game.phase = 'lobby'; game.order = null; screen('hSetup'); renderLobby(); broadcast(); };
 
   function layoutFrame(ph){
@@ -912,7 +950,7 @@ if (IS_HOST) {
     }
     if (e.key === 'Enter' || e.key === ' '){
       e.preventDefault();
-      if (game.phase==='ready') startQuestion();
+      if (game.phase==='ready'){ if (connectedCount()) startQuestion(); }
       else if (game.phase==='question') endQuestion();
       else if (game.phase==='reveal') $('toBoard').click();
       else if (game.phase==='board') $('nextBtn').click();
@@ -932,52 +970,69 @@ else {
   try { $('nameIn').value = localStorage.getItem('wtf-name') || ''; } catch {}
   let token; try { token = sessionStorage.getItem('wtf-token'); if(!token){ token = Math.random().toString(36).slice(2); sessionStorage.setItem('wtf-token', token); } } catch { token = Math.random().toString(36).slice(2); }
 
-  let peer = null, conn = null, me = null, pin = null, st = null, tTimer = null, deadline = 0, wantConnected = false;
+  let client = null, me = null, pin = null, st = null, tTimer = null, deadline = 0, joined = false, lastHost = 0;
+  const pid = 'p' + token;
   const SCREENS = ['pJoin','pWait','pCd','pAsk','pLocked','pResult'];
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
   let cdTimer = null, celebrated = '';
   const go = id => SCREENS.forEach(s => $(s).classList.toggle('hide', s!==id));
+  const joinFail = msg => { $('joinErr').textContent = msg; $('joinBtn').disabled = false; clearInterval(joinTimer); };
 
   $('joinBtn').onclick = () => {
     pin = $('pinIn').value.replace(/\D/g,''); const name = $('nameIn').value.trim();
-    if (pin.length !== 4) return $('joinErr').textContent = 'Enter the 4-digit PIN from the big screen.';
+    if (pin.length !== 6) return $('joinErr').textContent = 'Enter the 6-digit PIN from the big screen.';
     if (!name) return $('joinErr').textContent = 'Enter your name.';
-    if (!window.Peer) return $('joinErr').textContent = 'No internet connection. Reload and try again.';
+    if (!window.mqtt) return $('joinErr').textContent = 'No internet connection. Reload and try again.';
     try { localStorage.setItem('wtf-name', name); } catch {}
-    me = name; $('joinErr').textContent = 'Joining…'; $('joinBtn').disabled = true; wantConnected = true;
+    me = name; joined = false; $('joinErr').textContent = 'Connecting…'; $('joinBtn').disabled = true;
     connect();
   };
 
+  /* connect to the first relay server that answers, then keep asking to join until the host replies */
+  let brokerIdx = 0, joinTimer = null, connTimer = null;
   function connect(){
-    if (!peer || peer.destroyed){
-      peer = new Peer({debug:0});
-      peer.on('open', dial);
-      peer.on('error', e => {
-        if (e.type === 'peer-unavailable'){
-          if (!st){ $('joinErr').textContent = 'Game not found. Check the PIN.'; $('joinBtn').disabled=false; wantConnected=false; }
-          else retry();
-        } else retry();
-      });
-      peer.on('disconnected', () => { try{peer.reconnect();}catch{} });
-    } else dial();
+    if (client && client.connected){ startJoin(); return; }
+    if (client){ try { client.end(true); } catch {} }
+    const url = BROKERS[brokerIdx % BROKERS.length];
+    client = netConnect(url, (t, d) => onHost(d), ok => {
+      if (!ok) return;
+      clearTimeout(connTimer);
+      client.subscribe(TOPIC + pin + '/p/' + pid, () => { if (!joined) startJoin(); else sendUp({type:'join', name:me}); });
+    });
+    clearTimeout(connTimer);
+    connTimer = setTimeout(() => {
+      if (client.connected) return;
+      brokerIdx++;
+      if (brokerIdx < BROKERS.length * 2) { $('joinErr').textContent = 'Still connecting…'; connect(); }
+      else joinFail('Cannot reach the game server. Check your internet connection and try again.');
+    }, 7000);
   }
-  function dial(){
-    conn = peer.connect(PREFIX + pin, {reliable:true});
-    conn.on('open', () => conn.send({type:'join', name:me, token}));
-    conn.on('data', onHost);
-    conn.on('close', retry);
+  function sendUp(msg){ if (client && client.connected) client.publish(TOPIC + pin + '/up', JSON.stringify({...msg, pid})); }
+  function startJoin(){
+    $('joinErr').textContent = 'Joining…';
+    let tries = 0;
+    clearInterval(joinTimer);
+    const ask = () => {
+      if (joined) return clearInterval(joinTimer);
+      if (++tries > 6) return joinFail('Game not found. Check the PIN on the big screen.');
+      sendUp({type:'join', name:me});
+    };
+    ask(); joinTimer = setInterval(ask, 2000);
   }
-  let retrying = false;
-  function retry(){
-    if (!wantConnected || retrying) return; retrying = true;
-    if (st){ $('waitBig').textContent = 'Reconnecting…'; $('waitSub').textContent = 'Hold on, getting you back in.'; go('pWait'); }
-    setTimeout(() => { retrying = false; if (!conn || !conn.open) connect(); }, 2000);
-  }
+  /* keep-alive; if the big screen goes quiet (e.g. it was reloaded), ask to join again */
+  setInterval(() => {
+    if (!joined) return;
+    if (Date.now() - lastHost > 12000) sendUp({type:'join', name:me});
+    else sendUp({type:'ping'});
+  }, 5000);
 
   function onHost(d){
     if (!d || typeof d!=='object') return;
-    if (d.type === 'error'){ $('joinErr').textContent = d.msg; $('joinBtn').disabled=false; wantConnected=false; go('pJoin'); return; }
-    if (d.type === 'joined'){ me = d.name; $('pMe').textContent = me; return; }
+    lastHost = Date.now();
+    if (d.type === 'error'){ joined = false; joinFail(d.msg); go('pJoin'); return; }
+    if (d.type === 'rejoin'){ sendUp({type:'join', name:me}); return; }
+    if (d.type === 'joined'){ joined = true; clearInterval(joinTimer); $('joinErr').textContent = ''; me = d.name; $('pMe').textContent = me; return; }
+    if (!joined) return;
     if (d.type === 'state') render(d);
   }
 
@@ -999,6 +1054,7 @@ else {
     if (d.phase === 'ready'){ celebrated = ''; sentFor = -1; $('waitBig').textContent = 'Get ready'; $('waitSub').textContent = 'The game is about to start. Watch the big screen.'; go('pWait'); return; }
     if (d.phase === 'lobby'){ $('waitBig').textContent = "You're in"; $('waitSub').textContent = 'Look at the big screen. The game starts soon.'; go('pWait'); return; }
     if (d.phase === 'question'){
+      if (d.answered == null && sentFor === d.q){ sendUp({type:'answer', q:d.q, text:lastAnswer}); $('lockedTxt').textContent = lastAnswer || '(blank)'; go('pLocked'); return; }  // resend if it was lost
       if (d.answered != null){ $('lockedTxt').textContent = d.answered || '(blank)'; go('pLocked'); return; }
       const fresh = $('pAsk').classList.contains('hide') || $('pAsk').dataset.q !== String(d.q);
       $('pAsk').dataset.q = d.q;
@@ -1037,14 +1093,14 @@ else {
       if (place && celebrated !== 'final'){ celebrated = 'final'; sideCannons(d.rank === 1 ? 4000 : 2000); buzz([100,60,100,60,200]); }
     }
   }
-  let sentFor = -1;
+  let sentFor = -1, lastAnswer = '';
   function submit(){
     if (!st || st.phase!=='question' || sentFor === st.q) return;
     sentFor = st.q;
     const text = $('ansIn').value.trim();
     $('ansIn').blur();
     $('lockedTxt').textContent = text || '(blank)'; go('pLocked');
-    try { conn.send({type:'answer', q:st.q, text}); } catch {}
+    lastAnswer = text; sendUp({type:'answer', q:st.q, text});
   }
   $('ansForm').onsubmit = e => { e.preventDefault(); if ($('ansIn').value.trim()) submit(); };
 }
