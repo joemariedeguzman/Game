@@ -26,6 +26,23 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
 .logo{color:#fff;font-size:clamp(32px,5vw,52px);font-family:Fredoka;font-weight:700;text-shadow:0 4px 0 var(--red2)}
 .logo span{color:var(--yel)}
 .muted{color:var(--mute)}
+body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,255,.09) 3px,transparent 4px),radial-gradient(rgba(0,0,0,.06) 3px,transparent 4px);background-size:46px 46px;background-position:0 0,23px 23px;animation:drift 18s linear infinite}
+@keyframes drift{to{background-position:46px 46px,69px 69px}}
+.cd{position:fixed;inset:0;z-index:50;background:var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center}
+.cdq{font:700 clamp(26px,4vw,44px) Fredoka}
+.cdn{font:700 clamp(140px,26vw,300px)/1 Fredoka;color:var(--yel);text-shadow:0 10px 0 var(--red2)}
+.cdn.go{animation:boom .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes boom{from{transform:scale(.3);opacity:0}}
+.feed{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;max-height:150px;overflow:hidden}
+.feed span{background:#fff;border-radius:99px;padding:3px 10px;font-weight:800;font-size:14px;animation:boom .5s cubic-bezier(.2,1.6,.4,1)}
+.pulse{animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.badge{display:inline-block;border-radius:99px;padding:2px 10px;font:800 13px Nunito;vertical-align:middle;margin-left:6px}
+.b-fast{background:var(--ink);color:var(--yel)}.b-streak{background:#ff8a00;color:#fff}
+.fast{background:var(--ink);color:#fff;border-radius:18px;padding:12px 16px;text-align:center;animation:boom .6s cubic-bezier(.2,1.6,.4,1)}
+.fast b{color:var(--yel);font:700 26px Fredoka;display:block}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -93,12 +110,19 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
 .pod{width:min(30vw,220px);text-align:center;color:#fff}
 .pod .blk{background:var(--yel);color:var(--ink);border-radius:16px 16px 0 0;display:grid;place-items:center;font:700 56px Fredoka}
 .pod .pn{font:600 clamp(18px,2.4vw,28px) Fredoka;margin-bottom:6px;overflow-wrap:anywhere}
+.pod{visibility:hidden}.pod.in{visibility:visible;animation:rise .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rise{from{transform:translateY(80px);opacity:0}}
+.pod .pl{font:700 clamp(16px,2vw,22px) Fredoka;color:var(--yel);margin-bottom:4px}
+.pod.p1 .blk{background:#ffd23f}.pod.p2 .blk{background:#e9edf2}.pod.p3 .blk{background:#f0a868}
+.pod .sc{font-weight:800;margin-bottom:6px}
+.suspense{font:700 clamp(28px,4vw,44px) Fredoka;color:#fff;text-align:center;min-height:1.3em}
 </style>
 <div id="host" class="hide">
+  <div class="cd hide" id="cd"><div class="cdq" id="cdQ"></div><div class="cdn" id="cdN">3</div><div class="tag" id="cdRole" style="font-size:20px"></div></div>
   <div class="wrap">
     <div class="top">
       <div class="logo">Guess <span>Who?</span></div>
-      <div class="row" id="hostNav"></div>
+      <div class="row" id="hostNav"><button class="ghost" id="sndBtn" aria-pressed="true">Sound: on</button></div>
     </div>
 
     <!-- setup / lobby -->
@@ -184,7 +208,7 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
               <svg width="180" height="180"><circle cx="90" cy="90" r="80" stroke="rgba(0,0,0,.2)" stroke-width="16" fill="none"/><circle id="tArc" cx="90" cy="90" r="80" stroke="#ffd23f" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="502.65"/></svg>
               <div class="n" id="tNum">15</div>
             </div>
-            <div class="stat" style="margin-top:14px"><b id="ansCount">0</b>answers in</div>
+            <div class="stat" style="margin-top:14px"><b id="ansCount">0</b>answers in<div class="feed" id="feed"></div></div>
             <div class="zoomctl">
               <div class="row" style="justify-content:space-between"><b>Zoom</b><span id="zLbl" style="font:700 22px Fredoka">4×</span></div>
               <div class="zr"><button class="ghost" id="zOut" aria-label="Zoom out">−</button><input type="range" id="zRange" min="1" max="10" step="0.5" value="4" aria-label="Zoom level"><button class="ghost" id="zIn" aria-label="Zoom in">+</button></div>
@@ -194,6 +218,7 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
           </div>
           <div id="revealWrap" class="hide side">
             <div class="answer"><div class="muted" style="font-weight:800">It's</div><div class="big" id="ansName"></div></div>
+            <div class="fast hide" id="fastBox"></div>
             <div class="alist" id="alist"></div>
             <div class="muted" style="color:#fff;font-size:13px">Tap ✓ / ✗ to fix a wrong mark (typos, nicknames).</div>
             <button class="yel" id="toBoard" style="font-size:18px">Show standings</button>
@@ -211,10 +236,11 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
 
     <!-- final -->
     <section id="hFinal" class="hide">
-      <h2 class="center" style="font-size:clamp(36px,6vw,60px)">Final results</h2>
+      <h2 class="center" style="font-size:clamp(36px,6vw,60px)">Top 3 winners</h2>
+      <div class="suspense" id="suspense"></div>
       <div class="podium" id="podium"></div>
-      <div class="board" id="finalBoard"></div>
-      <div class="row" style="justify-content:center;margin-top:20px"><button class="yel" id="againBtn">Back to lobby</button></div>
+      <div class="board hide" id="finalBoard"></div>
+      <div class="row hide" id="finalBtns" style="justify-content:center;margin-top:20px"><button class="ghost" id="replayBtn">Replay winners</button><button class="yel" id="againBtn">Back to lobby</button></div>
     </section>
   </div>
 </div>
@@ -254,6 +280,12 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
       <div class="psub" id="waitSub">Look at the big screen. The game starts soon.</div>
     </div>
 
+    <div class="pscreen hide" id="pCd" style="align-items:center">
+      <div class="psub" id="pCdQ" style="font-size:20px"></div>
+      <div class="cdn" id="pCdN" style="font-size:160px">3</div>
+      <div class="psub">Get your thumbs ready</div>
+    </div>
+
     <div class="pscreen hide" id="pAsk">
       <div class="tbar"><i id="pT"></i></div>
       <div class="psub" id="pQ"></div>
@@ -271,7 +303,7 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
     </div>
 
     <div class="pscreen hide" id="pResult">
-      <div class="res" id="resBox"><div class="big" id="resBig"></div><div class="pts" id="resPts"></div></div>
+      <div class="res" id="resBox"><div class="big" id="resBig"></div><div class="pts" id="resPts"></div><div id="resTags" style="margin-top:8px"></div></div>
       <div class="psub" id="resAns"></div>
       <div class="pbig" id="resRank"></div>
     </div>
@@ -280,6 +312,7 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
 <script>
 {
 const PREFIX = 'whosthatface-v1-';
@@ -287,6 +320,66 @@ const $ = id => document.getElementById(id);
 const show = (ids, on) => ids.forEach(i => $(i).classList.toggle('hide', !on));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_HOST = location.hash === '#host';
+
+/* ---------- sound (synthesised, no files) ---------- */
+const sfx = (() => {
+  let ac = null, on = true;
+  const ctx = () => { if (!ac) { try { ac = new (window.AudioContext||window.webkitAudioContext)(); } catch { return null; } } if (ac.state==='suspended') ac.resume(); return ac; };
+  addEventListener('pointerdown', ctx, {once:true}); addEventListener('keydown', ctx, {once:true});
+  function tone(f, d=.15, type='sine', v=.2, when=0, slide=0){
+    const a = on && ctx(); if (!a) return;
+    const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t+d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t+d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t+d+.05);
+  }
+  function noise(d=.08, v=.25, when=0){
+    const a = on && ctx(); if (!a) return;
+    const b = a.createBuffer(1, a.sampleRate*d, a.sampleRate), ch = b.getChannelData(0);
+    for (let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1) * (1-i/ch.length);
+    const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
+    f.type='lowpass'; f.frequency.value = 900; s.buffer = b; g.gain.value = v;
+    s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + when);
+  }
+  return {
+    set on(v){ on = v; }, get on(){ return on; },
+    tick: () => tone(1100, .05, 'square', .06),
+    count: () => tone(523, .18, 'triangle', .25),
+    go: () => { tone(784, .12, 'triangle', .25); tone(1047, .3, 'triangle', .25, .1); },
+    blip: () => tone(880, .08, 'sine', .15, 0, 1320),
+    buzz: () => { tone(160, .5, 'sawtooth', .18); tone(120, .5, 'sawtooth', .14); },
+    reveal: () => { [523,659,784,1047].forEach((f,i) => tone(f, .25, 'triangle', .2, i*.08)); },
+    whoosh: () => tone(300, .35, 'sine', .15, 0, 1200),
+    drumroll: (secs=2) => { for (let t=0; t<secs; t+=.05) noise(.06, .12 + t/secs*.18, t); },
+    fanfare: () => { [[523,0],[659,.15],[784,.3],[1047,.45],[784,.7],[1047,.85]].forEach(([f,w]) => { tone(f, .35, 'triangle', .22, w); tone(f/2, .35, 'square', .05, w); }); },
+    cymbal: () => noise(.8, .35),
+  };
+})();
+
+/* ---------- confetti ---------- */
+const COLORS = ['#ffd23f','#ffffff','#1fa45a','#2b7de9','#ff8a00','#ff4b2b'];
+function burst(power=1){
+  if (!window.confetti) return;
+  confetti({particleCount: Math.round(120*power), spread: 80, startVelocity: 45, origin:{y:.65}, colors:COLORS});
+}
+function sideCannons(ms=2500){
+  if (!window.confetti) return;
+  const end = Date.now() + ms;
+  (function f(){
+    confetti({particleCount: 6, angle: 60, spread: 60, origin:{x:0, y:.7}, colors:COLORS});
+    confetti({particleCount: 6, angle: 120, spread: 60, origin:{x:1, y:.7}, colors:COLORS});
+    if (Date.now() < end) requestAnimationFrame(f);
+  })();
+}
+function rain(ms=4000){
+  if (!window.confetti) return;
+  const end = Date.now() + ms;
+  (function f(){
+    confetti({particleCount: 3, startVelocity: 0, ticks: 300, gravity: .7, origin:{x:Math.random(), y:-.05}, colors:COLORS, scalar: 1.2});
+    if (Date.now() < end) requestAnimationFrame(f);
+  })();
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- name matching ---------- */
 const TITLES = new Set(['mr','mrs','ms','miss','dr','sir','maam','madam','mam','teacher','tchr','prof','coach','engr','atty','tita','tito','kuya','ate','fr']);
@@ -512,16 +605,29 @@ if (IS_HOST) {
       p.results[game.qi] = {text, t: Math.min(elapsed, game.secs), correct: ok, points: ok ? pts(elapsed) : 0};
       sendState(p);
       $('ansCount').textContent = answeredCount();
+      const chip = document.createElement('span'); chip.textContent = p.name; $('feed').prepend(chip);
+      sfx.blip();
       if (answeredCount() >= connectedCount() && connectedCount() > 0) endQuestion();
     }
   }
-  const pts = t => Math.round(1000 * (1 - Math.min(t, game.secs)/game.secs/2));
-  const score = p => p.results.reduce((s,r) => s + (r ? r.points : 0), 0);
+  /* Scoring: a correct answer earns 500 points plus a speed bonus of up to 500
+     (instant = 1000, last second = 500). Wrong or no answer = 0.
+     Standings: highest points first; ties go to the lower total time on correct answers. */
+  const pts = t => Math.round(500 + 500 * (1 - Math.min(t, game.secs)/game.secs));
+  const tally = p => p.results.reduce((a,r) => r && r.correct ? {c:a.c+1, tt:a.tt+r.t, s:a.s+r.points} : a, {c:0, tt:0, s:0});
+  const statTxt = x => `${x.s.toLocaleString()} pts`;
+  const subTxt = x => x.c ? `${x.c} correct · ${x.tt.toFixed(1)}s` : "No correct answers yet";
+  function streakOf(p){ let n=0; for (let i=game.qi; i>=0 && p.results[i] && p.results[i].correct; i--) n++; return n; }
+  function fastestOf(qi){
+    let best = null;
+    players.forEach(p => { const r = p.results[qi]; if (r && r.correct && (!best || r.t < best.r.t)) best = {p, r}; });
+    return best;
+  }
   const connectedCount = () => [...players.values()].filter(p=>p.conn && p.conn.open).length;
   const answeredCount = () => [...players.values()].filter(p=>p.results[game.qi]).length;
   function ranked(){
-    const arr = [...players.values()].map(p => ({p, s:score(p)})).sort((a,b)=>b.s-a.s || a.p.name.localeCompare(b.p.name));
-    let last=-1, rank=0; arr.forEach((x,i)=>{ if(x.s!==last){rank=i+1; last=x.s;} x.rank=rank; });
+    const arr = [...players.values()].map(p => ({p, ...tally(p)})).sort((a,b)=> b.s-a.s || a.tt-b.tt || a.p.name.localeCompare(b.p.name));
+    let lastK=null, rank=0; arr.forEach((x,i)=>{ const k = x.s+'|'+x.tt.toFixed(2); if(k!==lastK){rank=i+1; lastK=k;} x.rank=rank; });
     return arr;
   }
 
@@ -529,9 +635,15 @@ if (IS_HOST) {
     if (!p.conn || !p.conn.open) return;
     const r = game.order ? p.results[game.qi] : null;
     const rk = ranked().find(x=>x.p===p);
-    const msg = {type:'state', phase:game.phase, q:game.qi, total:game.order?game.order.length:0, score:score(p), rank:rk?rk.rank:null, players:players.size};
+    const t = tally(p);
+    const msg = {type:'state', phase:game.phase, q:game.qi, total:game.order?game.order.length:0, score:t.s, correct:t.c, time:+t.tt.toFixed(1), rank:rk?rk.rank:null, players:players.size};
+    if (game.phase==='countdown'){ msg.role = game.order[game.qi].role; }
     if (game.phase==='question'){ msg.remaining = Math.max(0, game.secs - (performance.now()-game.qStart)/1000); msg.secs=game.secs; msg.role = game.order[game.qi].role; msg.answered = r ? r.text : null; }
-    if (game.phase==='reveal' || game.phase==='board'){ msg.correctName = game.order[game.qi].name; msg.mine = r || null; }
+    if (game.phase==='reveal' || game.phase==='board'){
+      msg.correctName = game.order[game.qi].name;
+      msg.mine = r ? {text:r.text, t:r.t, correct:r.correct, points:r.points} : null;
+      const f = fastestOf(game.qi); msg.fastest = !!(f && f.p === p); msg.streak = streakOf(p);
+    }
     try { p.conn.send(msg); } catch {}
   }
   const broadcast = () => players.forEach(sendState);
@@ -576,9 +688,27 @@ if (IS_HOST) {
     const box = $('frameBox'), W = box.clientWidth, H = box.clientHeight, s = Math.min(W/ph.w, H/ph.h);
     $('frame').style.width = ph.w*s+'px'; $('frame').style.height = ph.h*s+'px';
   }
-  function startQuestion(){
+  /* 3-2-1 countdown before every question */
+  async function startQuestion(){
+    const ph = game.order[game.qi];
+    game.phase = 'countdown'; broadcast();
+    const cd = $('cd'), n = $('cdN');
+    $('cdQ').textContent = game.qi === game.order.length-1 ? 'Last question' : `Question ${game.qi+1} of ${game.order.length}`;
+    $('cdRole').textContent = ph.role;
+    cd.classList.remove('hide'); sfx.whoosh();
+    for (const k of ['3','2','1']){
+      n.textContent = k; n.classList.remove('go'); void n.offsetWidth; n.classList.add('go'); sfx.count();
+      await sleep(850);
+    }
+    n.textContent = 'Go'; n.classList.remove('go'); void n.offsetWidth; n.classList.add('go'); sfx.go();
+    await sleep(500);
+    cd.classList.add('hide');
+    beginQuestion();
+  }
+  function beginQuestion(){
     const ph = game.order[game.qi];
     game.phase = 'question'; screen('hPlay');
+    $('feed').innerHTML = ''; $('fastBox').classList.add('hide');
     $('qNum').textContent = `Question ${game.qi+1} of ${game.order.length}`;
     $('qTitle').textContent = 'Who is this?';
     $('qRole').textContent = ph.role;
@@ -594,11 +724,16 @@ if (IS_HOST) {
     broadcast();
     clearInterval(game.timer);
     const arc = $('tArc'), C = 502.65;
+    let lastSec = null;
     const tick = () => {
       const left = Math.max(0, game.secs - (performance.now()-game.qStart)/1000);
-      $('tNum').textContent = Math.ceil(left);
+      const sec = Math.ceil(left);
+      $('tNum').textContent = sec;
       arc.style.strokeDashoffset = C * (1 - left/game.secs);
       arc.style.stroke = left <= 5 ? '#fff' : '#ffd23f';
+      $('tNum').parentElement.classList.toggle('pulse', left <= 5 && left > 0);
+      if (sec !== lastSec && sec <= 5 && sec > 0) sfx.tick();
+      lastSec = sec;
       if (left <= 0) endQuestion();
     };
     tick(); game.timer = setInterval(tick, 100);
@@ -657,10 +792,27 @@ if (IS_HOST) {
     $('qTitle').textContent = 'Time\u2019s up';
     show(['timerWrap'], false); show(['revealWrap'], true);
     $('ansName').textContent = ph.name;
+    $('tNum').parentElement.classList.remove('pulse');
     const img = $('qImg');
     $('frame').classList.remove('drag');
+    sfx.buzz();
+    $('frameBox').classList.remove('shake'); void $('frameBox').offsetWidth; $('frameBox').classList.add('shake');
     requestAnimationFrame(() => { img.style.transition = ''; img.style.transform = 'scale(1)'; });
     renderAnswers(); broadcast();
+    const qi = game.qi;
+    setTimeout(() => {
+      if (game.phase !== 'reveal' || game.qi !== qi) return;
+      sfx.reveal();
+      const anyRight = [...players.values()].some(p => p.results[qi] && p.results[qi].correct);
+      if (anyRight) burst(.8);
+      showFastest();
+    }, 1500);
+  }
+  function showFastest(){
+    const f = fastestOf(game.qi), box = $('fastBox');
+    if (!f){ box.innerHTML = 'Nobody got it this time'; box.classList.remove('hide'); return; }
+    box.innerHTML = `Fastest finger<b>${esc(f.p.name)}</b>${f.r.t.toFixed(1)} seconds`;
+    box.classList.remove('hide');
   }
   function renderAnswers(){
     const ph = game.order[game.qi];
@@ -668,13 +820,14 @@ if (IS_HOST) {
     $('alist').innerHTML = rows.length ? rows.map(({p,r},i) => `
       <div class="ai"><button class="mk" data-i="${i}" style="background:${r&&r.correct?'var(--ok)':'var(--bad)'}" aria-label="Toggle correct">${r&&r.correct?'✓':'✗'}</button>
       <div><div class="who">${esc(p.name)}</div><div class="txt">${r ? esc(r.text)||'(blank)' : 'No answer'}</div></div>
-      <div style="font-weight:800">${r&&r.correct?'+'+r.points:''}</div></div>`).join('') : '<div class="muted">No players yet.</div>';
+      <div style="font-weight:800;text-align:right">${r&&r.correct?`+${r.points}<div class="muted" style="font-size:12px">${r.t.toFixed(1)}s</div>`:''}</div></div>`).join('') : '<div class="muted">No players yet.</div>';
     $('alist').querySelectorAll('.mk').forEach(b => b.onclick = () => {
       const {p} = rows[+b.dataset.i];
       let r = p.results[game.qi];
       if (!r) r = p.results[game.qi] = {text:'', t:game.secs, correct:false, points:0};
       r.correct = !r.correct; r.points = r.correct ? pts(r.t) : 0;
       renderAnswers(); broadcast();
+      if (!$('fastBox').classList.contains('hide')) showFastest();
     });
   }
 
@@ -684,29 +837,69 @@ if (IS_HOST) {
     $('bTitle').textContent = last ? 'Standings before the final reveal' : `Standings after question ${game.qi+1}`;
     $('nextBtn').textContent = last ? 'Show final results' : 'Next question';
     const rk = ranked();
+    const f = fastestOf(game.qi);
     $('board').innerHTML = rk.slice(0,10).map((x,i) => {
-      const r = x.p.results[game.qi];
+      const r = x.p.results[game.qi], st = streakOf(x.p);
       const mv = x.p.prevRank==null ? '' : x.p.prevRank > x.rank ? `<span class="mv" style="color:var(--ok)">▲${x.p.prevRank-x.rank}</span>` : x.p.prevRank < x.rank ? `<span class="mv" style="color:var(--bad)">▼${x.rank-x.p.prevRank}</span>` : '';
-      return `<div class="br ${x.rank===1?'first':''}" style="animation-delay:${i*60}ms"><div class="rk">${x.rank}</div><div class="nm">${esc(x.p.name)}${mv}</div><div class="pt">${x.s}${r&&r.correct?` <span style="font-size:15px;color:var(--ok)">+${r.points}</span>`:''}</div></div>`;
+      const tags = (f && f.p===x.p ? '<span class="badge b-fast">Fastest</span>' : '') + (st >= 2 ? `<span class="badge b-streak">${st} in a row</span>` : '');
+      return `<div class="br ${x.rank===1?'first':''}" style="animation-delay:${i*90}ms"><div class="rk">${x.rank}</div><div class="nm">${esc(x.p.name)}${mv}${tags}<div class="muted" style="font:700 14px Nunito">${subTxt(x)}</div></div><div class="pt"><span class="cnt" data-to="${x.s}" data-from="${x.s-(r&&r.correct?r.points:0)}">${(x.s-(r&&r.correct?r.points:0)).toLocaleString()}</span>${r&&r.correct?` <span style="font-size:15px;color:var(--ok)">+${r.points}</span>`:''}</div></div>`;
     }).join('') || '<div class="center">No players joined.</div>';
     if (rk.length > 10) $('board').insertAdjacentHTML('beforeend', `<div class="center" style="font-weight:800">+ ${rk.length-10} more players</div>`);
+    countUp($('board'));
+    sfx.whoosh();
+    if (rk[0] && rk[0].p.prevRank != null && rk[0].p.prevRank !== 1) setTimeout(() => { sfx.reveal(); burst(.5); }, 900);
     rk.forEach(x => x.p.prevRank = x.rank);
     broadcast();
   };
+  function countUp(root){
+    const els = [...root.querySelectorAll('.cnt')], t0 = performance.now(), D = 1100;
+    (function f(now){
+      const k = Math.min(1, (now - t0)/D), e = 1 - (1-k)**3;
+      els.forEach(el => { const a = +el.dataset.from, b = +el.dataset.to; el.textContent = Math.round(a + (b-a)*e).toLocaleString(); });
+      if (k < 1) requestAnimationFrame(f);
+    })(t0);
+  }
   $('nextBtn').onclick = () => {
+    if (game.phase !== 'board') return;
     if (game.qi < game.order.length-1){ game.qi++; startQuestion(); }
     else finish();
   };
-  function finish(){
-    game.phase = 'final'; screen('hFinal');
+
+  /* Final: reveal 3rd, then 2nd, then 1st with drumrolls and confetti */
+  let finRun = 0;
+  async function finish(){
+    const run = ++finRun;
+    game.phase = 'podium'; screen('hFinal'); broadcast();
     const rk = ranked();
-    const pod = [rk[1], rk[0], rk[2]];
-    const hts = [150, 210, 110];
-    $('podium').innerHTML = pod.map((x,i) => x ? `<div class="pod"><div class="pn">${esc(x.p.name)}</div><div style="font-weight:800;margin-bottom:6px">${x.s} pts</div><div class="blk" style="height:${hts[i]}px">${x.rank}</div></div>` : '<div class="pod"></div>').join('');
-    $('finalBoard').innerHTML = rk.slice(3).map(x => `<div class="br"><div class="rk">${x.rank}</div><div class="nm">${esc(x.p.name)}</div><div class="pt">${x.s}</div></div>`).join('');
-    broadcast();
+    const pod = [rk[1], rk[0], rk[2]];               // left-to-right: 2nd, 1st, 3rd
+    const hts = [160, 220, 120], places = ['2nd place','1st place','3rd place'], cls = ['p2','p1','p3'];
+    $('podium').innerHTML = pod.map((x,i) => x ? `<div class="pod ${cls[i]}" id="pod${i}"><div class="pl">${places[i]}</div><div class="pn">${esc(x.p.name)}</div><div class="sc">${statTxt(x)}<div style="font-size:13px;opacity:.85">${subTxt(x)}</div></div><div class="blk" style="height:${hts[i]}px">${x.rank}</div></div>` : `<div class="pod" id="pod${i}"></div>`).join('');
+    $('finalBoard').innerHTML = rk.slice(3).map(x => `<div class="br"><div class="rk">${x.rank}</div><div class="nm">${esc(x.p.name)}<div class="muted" style="font:700 14px Nunito">${subTxt(x)}</div></div><div class="pt">${statTxt(x)}</div></div>`).join('');
+    $('finalBoard').classList.add('hide'); $('finalBtns').classList.add('hide');
+    const sus = $('suspense');
+    const steps = [[2, 'In third place…', 1.6, .6], [0, 'In second place…', 2, .8], [1, 'And the champion is…', 3, 0]];
+    sus.textContent = 'And the winners are…'; await sleep(1800);
+    for (const [i, line, roll, pow] of steps){
+      if (run !== finRun) return;
+      if (!pod[i]) continue;
+      sus.textContent = line; sfx.drumroll(roll); await sleep(roll*1000);
+      if (run !== finRun) return;
+      sfx.cymbal(); $('pod'+i).classList.add('in');
+      if (i === 1){ sus.textContent = `${pod[1].p.name} wins`; sfx.fanfare(); sideCannons(3500); setTimeout(() => rain(6000), 1200); }
+      else { sfx.reveal(); burst(pow); }
+      await sleep(i === 1 ? 2500 : 1600);
+    }
+    if (run !== finRun) return;
+    game.phase = 'final'; broadcast();
+    if (rk.length > 3) $('finalBoard').classList.remove('hide');
+    $('finalBtns').classList.remove('hide');
   }
-  $('againBtn').onclick = () => { game.phase='lobby'; game.order=null; players.forEach(p=>{p.results=[];p.prevRank=null;}); screen('hSetup'); renderLobby(); broadcast(); };
+  $('replayBtn').onclick = () => finish();
+  try { sfx.on = localStorage.getItem('wtf-sound') !== 'off'; } catch {}
+  const paintSnd = () => { $('sndBtn').textContent = 'Sound: ' + (sfx.on ? 'on' : 'off'); $('sndBtn').setAttribute('aria-pressed', sfx.on); };
+  paintSnd();
+  $('sndBtn').onclick = () => { sfx.on = !sfx.on; paintSnd(); try { localStorage.setItem('wtf-sound', sfx.on ? 'on' : 'off'); } catch {} if (sfx.on) sfx.blip(); };
+  $('againBtn').onclick = () => { finRun++; game.phase='lobby'; game.order=null; players.forEach(p=>{p.results=[];p.prevRank=null;}); screen('hSetup'); renderLobby(); broadcast(); };
 
   addEventListener('resize', () => { if (game.order && game.phase!=='lobby') layoutFrame(game.order[game.qi]); });
   addEventListener('keydown', e => {
@@ -740,7 +933,9 @@ else {
   let token; try { token = sessionStorage.getItem('wtf-token'); if(!token){ token = Math.random().toString(36).slice(2); sessionStorage.setItem('wtf-token', token); } } catch { token = Math.random().toString(36).slice(2); }
 
   let peer = null, conn = null, me = null, pin = null, st = null, tTimer = null, deadline = 0, wantConnected = false;
-  const SCREENS = ['pJoin','pWait','pAsk','pLocked','pResult'];
+  const SCREENS = ['pJoin','pWait','pCd','pAsk','pLocked','pResult'];
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+  let cdTimer = null, celebrated = '';
   const go = id => SCREENS.forEach(s => $(s).classList.toggle('hide', s!==id));
 
   $('joinBtn').onclick = () => {
@@ -788,9 +983,20 @@ else {
 
   function render(d){
     st = d;
-    $('pScore').textContent = d.phase==='lobby' || d.phase==='ready' ? '' : `${d.score} pts`;
+    $('pScore').textContent = d.phase==='lobby' || d.phase==='ready' ? '' : `${(d.score||0).toLocaleString()} pts`;
     clearInterval(tTimer);
-    if (d.phase === 'ready'){ $('waitBig').textContent = 'Get ready'; $('waitSub').textContent = 'The game is about to start. Watch the big screen.'; go('pWait'); return; }
+    if (d.phase !== 'countdown') clearInterval(cdTimer);
+    if (d.phase === 'countdown'){
+      if (!$('pCd').classList.contains('hide') && $('pCd').dataset.q === String(d.q)) return;
+      $('pCd').dataset.q = d.q;
+      $('pCdQ').textContent = `Question ${d.q+1} of ${d.total} · ${d.role}`;
+      let n = 3; $('pCdN').textContent = n; go('pCd'); buzz(40);
+      clearInterval(cdTimer);
+      cdTimer = setInterval(() => { n--; if (n <= 0){ clearInterval(cdTimer); $('pCdN').textContent = 'Go'; } else { $('pCdN').textContent = n; buzz(40); } }, 850);
+      return;
+    }
+    if (d.phase === 'podium'){ $('waitBig').textContent = 'And the winners are…'; $('waitSub').textContent = 'Look at the big screen for the top 3.'; go('pWait'); return; }
+    if (d.phase === 'ready'){ celebrated = ''; sentFor = -1; $('waitBig').textContent = 'Get ready'; $('waitSub').textContent = 'The game is about to start. Watch the big screen.'; go('pWait'); return; }
     if (d.phase === 'lobby'){ $('waitBig').textContent = "You're in"; $('waitSub').textContent = 'Look at the big screen. The game starts soon.'; go('pWait'); return; }
     if (d.phase === 'question'){
       if (d.answered != null){ $('lockedTxt').textContent = d.answered || '(blank)'; go('pLocked'); return; }
@@ -810,15 +1016,25 @@ else {
       const m = d.mine, ok = m && m.correct;
       $('resBox').className = 'res ' + (ok ? 'ok' : 'no');
       $('resBig').textContent = ok ? 'Correct' : (m ? 'Not quite' : 'No answer');
-      $('resPts').textContent = ok ? '+' + m.points : '+0';
+      $('resPts').textContent = ok ? `+${m.points} · ${m.t.toFixed(1)}s` : '+0';
+      $('resTags').innerHTML = (d.fastest ? '<span class="badge b-fast">Fastest finger</span>' : '') + (ok && d.streak >= 2 ? `<span class="badge b-streak">${d.streak} in a row</span>` : '');
       $('resAns').textContent = `It's ${d.correctName}`;
       $('resRank').textContent = d.phase === 'board' && d.rank ? `You're #${d.rank} of ${d.players}` : '';
-      go('pResult'); return;
+      go('pResult');
+      const key = d.q + ':' + (ok ? 1 : 0);
+      if (celebrated !== key){
+        celebrated = key;
+        if (ok){ burst(d.fastest ? 1.2 : .7); buzz([60,40,60]); }
+        else { $('resBox').classList.remove('shake'); void $('resBox').offsetWidth; $('resBox').classList.add('shake'); buzz(250); }
+      }
+      return;
     }
     if (d.phase === 'final'){
-      $('waitBig').textContent = d.rank ? `You finished #${d.rank}` : 'Game over';
-      $('waitSub').textContent = `${d.score} points. Thanks for playing.`;
+      const place = {1:'1st',2:'2nd',3:'3rd'}[d.rank];
+      $('waitBig').textContent = place ? `You won ${place} place` : (d.rank ? `You finished #${d.rank}` : 'Game over');
+      $('waitSub').textContent = `${(d.score||0).toLocaleString()} points · ${d.correct} correct in ${d.time}s. Thanks for playing.`;
       go('pWait');
+      if (place && celebrated !== 'final'){ celebrated = 'final'; sideCannons(d.rank === 1 ? 4000 : 2000); buzz([100,60,100,60,200]); }
     }
   }
   let sentFor = -1;
