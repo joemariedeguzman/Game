@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guess Who?</title>
+<title>Guess Who? Christmas edition</title>
+<meta name="claude:search" content="A Christmas-themed party guessing game like Kahoot: the big screen shows a zoomed-in part of a teacher's, student's or staff member's face, and players type the name on their phones within 15 seconds. Snow, twinkling lights, Jingle Bells music, confetti and a top 3 winners podium.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--red:#ff4b2b;--red2:#d93415;--yel:#ffd23f;--ink:#1b1b1f;--paper:#fff8ec;--ok:#1fa45a;--bad:#e0243a;--mute:#6b6670;--card:#fff}
+:root{--red:#b3001b;--red2:#6e0011;--yel:#f5c542;--pine:#0f4d2c;--ink:#1b1b1f;--paper:#fffaf2;--ok:#1f8a4c;--bad:#d81f3a;--mute:#6b6670;--card:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--red);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -23,12 +24,25 @@ input,select{font:600 16px Nunito,sans-serif;padding:10px 12px;border:2px solid 
 .wrap{max-width:1240px;margin:0 auto;padding:20px 16px}
 .panel{background:var(--paper);border-radius:22px;padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.logo{color:#fff;font-size:clamp(32px,5vw,52px);font-family:Fredoka;font-weight:700;text-shadow:0 4px 0 var(--red2)}
+.logo{color:#fff;font-size:clamp(40px,6vw,64px);font-family:'Mountains of Christmas',Fredoka,serif;font-weight:700;line-height:1;text-shadow:0 4px 0 var(--red2)}
 .logo span{color:var(--yel)}
+.logo .g{position:relative;display:inline-block}
+.logo .hat{position:absolute;left:-.32em;top:-.55em;width:.95em;transform:rotate(-18deg);pointer-events:none}
+.logo small{display:block;font:800 clamp(13px,1.6vw,16px) Nunito;color:#fff;letter-spacing:.02em;text-shadow:none;opacity:.9;margin-top:4px}
 .muted{color:var(--mute)}
-body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,255,.09) 3px,transparent 4px),radial-gradient(rgba(0,0,0,.06) 3px,transparent 4px);background-size:46px 46px;background-position:0 0,23px 23px;animation:drift 18s linear infinite}
-@keyframes drift{to{background-position:46px 46px,69px 69px}}
-.cd{position:fixed;inset:0;z-index:50;background:var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center}
+body{background:radial-gradient(120% 90% at 50% 0%,#d0102a 0%,var(--red) 45%,#7d0014 100%) fixed;padding-top:26px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+#player .wrap{position:relative;z-index:1}
+.lights{position:fixed;top:0;left:0;right:0;height:34px;z-index:41;pointer-events:none;display:flex;justify-content:space-around;overflow:hidden}
+.lights::before{content:"";position:absolute;left:0;right:0;top:-12px;height:24px;border-bottom:2px solid #1d3a26;border-radius:0 0 50% 50%/0 0 100% 100%}
+.lights i{position:relative;top:8px;width:12px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 2px 14px 3px var(--c);animation:twinkle 1.4s ease-in-out infinite alternate;animation-delay:var(--d)}
+.lights i::before{content:"";position:absolute;top:-5px;left:3px;width:6px;height:6px;background:#2b2b2b;border-radius:2px}
+@media(max-width:600px){.lights i:nth-child(even){display:none}}
+@keyframes twinkle{from{opacity:1}to{opacity:.35;box-shadow:none}}
+.wrap{position:relative;z-index:1}
+.frameBox{border:6px solid var(--yel)}
+.panel{border-top:8px solid var(--pine)}
+.cd{position:fixed;inset:0;z-index:39;background:radial-gradient(circle at 50% 40%,#d0102a,#6e0011);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center}
 .cdq{font:700 clamp(26px,4vw,44px) Fredoka}
 .cdn{font:700 clamp(140px,26vw,300px)/1 Fredoka;color:var(--yel);text-shadow:0 10px 0 var(--red2)}
 .cdn.go{animation:boom .9s cubic-bezier(.2,1.6,.4,1)}
@@ -47,6 +61,8 @@ body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,2
 </style>
 </head>
 <body>
+<div class="lights" aria-hidden="true"><i style="--c:#ff3b3b;--d:0s"></i><i style="--c:#ffd23f;--d:0.4s"></i><i style="--c:#3bd16f;--d:0.8s"></i><i style="--c:#4aa8ff;--d:0.2s"></i><i style="--c:#ff3b3b;--d:0.6s"></i><i style="--c:#ffd23f;--d:1s"></i><i style="--c:#3bd16f;--d:0.3s"></i><i style="--c:#4aa8ff;--d:0.7s"></i><i style="--c:#ff3b3b;--d:0.1s"></i><i style="--c:#ffd23f;--d:0.5s"></i><i style="--c:#3bd16f;--d:0.9s"></i><i style="--c:#4aa8ff;--d:0.35s"></i><i style="--c:#ff3b3b;--d:0.75s"></i><i style="--c:#ffd23f;--d:0.15s"></i><i style="--c:#3bd16f;--d:0.55s"></i><i style="--c:#4aa8ff;--d:0.95s"></i><i style="--c:#ff3b3b;--d:0.25s"></i><i style="--c:#ffd23f;--d:0.65s"></i><i style="--c:#3bd16f;--d:0.05s"></i><i style="--c:#4aa8ff;--d:0.45s"></i><i style="--c:#ff3b3b;--d:0.85s"></i><i style="--c:#ffd23f;--d:0.3s"></i><i style="--c:#3bd16f;--d:0.7s"></i><i style="--c:#4aa8ff;--d:0.1s"></i><i style="--c:#ff3b3b;--d:0.5s"></i><i style="--c:#ffd23f;--d:0.9s"></i><i style="--c:#3bd16f;--d:0.2s"></i><i style="--c:#4aa8ff;--d:0.6s"></i></div>
+<canvas id="snow" aria-hidden="true"></canvas>
 
 <!-- ================= HOST ================= -->
 <style>
@@ -103,7 +119,7 @@ body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,2
 .br .nm{font:600 clamp(20px,2.6vw,28px) Fredoka;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .br .pt{font:700 clamp(22px,2.8vw,32px) Fredoka}
 .br .mv{font-size:14px;font-weight:800;margin-left:8px}
-.br.first{background:var(--yel)}
+.br.first{background:var(--yel);border:3px solid #fff}
 @keyframes pop{from{opacity:0;transform:translateY(14px)}}
 .center{text-align:center;color:#fff}
 .podium{display:flex;justify-content:center;align-items:end;gap:14px;margin:28px 0}
@@ -121,8 +137,8 @@ body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,2
   <div class="cd hide" id="cd"><div class="cdq" id="cdQ"></div><div class="cdn" id="cdN">3</div><div class="tag" id="cdRole" style="font-size:20px"></div></div>
   <div class="wrap">
     <div class="top">
-      <div class="logo">Guess <span>Who?</span></div>
-      <div class="row" id="hostNav"><button class="ghost" id="sndBtn" aria-pressed="true">Sound: on</button></div>
+      <div class="logo"><span class="g" style="color:#fff">G<svg class="hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M12 62 C 30 20, 62 2, 86 18 C 70 22, 64 40, 70 58 Z" fill="#e3122d"/><path d="M12 62 C 30 20, 62 2, 86 18" fill="none" stroke="#8f0016" stroke-width="3"/><rect x="4" y="56" width="74" height="18" rx="9" fill="#fff"/><circle cx="88" cy="18" r="10" fill="#fff"/></svg></span>uess <span>Who?</span><small>Christmas edition</small></div>
+      <div class="row" id="hostNav"><button class="ghost" id="musBtn" aria-pressed="true">Music: on</button><button class="ghost" id="sndBtn" aria-pressed="true">Sound: on</button></div>
     </div>
 
     <!-- setup / lobby -->
@@ -273,10 +289,10 @@ body{background-color:var(--red);background-image:radial-gradient(rgba(255,255,2
 </style>
 <div id="player" class="hide">
   <div class="wrap">
-    <div class="pbar"><span id="pMe"></span><span id="pScore"></span></div>
+    <div class="pbar"><span id="pMe"></span><span class="row" style="gap:10px"><span id="pScore"></span><button class="ghost" id="pSnd" style="min-height:36px;padding:6px 12px;font-size:14px">Sound: on</button></span></div>
 
     <div class="pscreen" id="pJoin">
-      <div class="logo" style="text-align:center">Guess <span>Who?</span></div>
+      <div class="logo" style="text-align:center"><span class="g" style="color:#fff">G<svg class="hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M12 62 C 30 20, 62 2, 86 18 C 70 22, 64 40, 70 58 Z" fill="#e3122d"/><path d="M12 62 C 30 20, 62 2, 86 18" fill="none" stroke="#8f0016" stroke-width="3"/><rect x="4" y="56" width="74" height="18" rx="9" fill="#fff"/><circle cx="88" cy="18" r="10" fill="#fff"/></svg></span>uess <span>Who?</span><small>Christmas edition</small></div>
       <div class="panel" style="display:grid;gap:12px">
         <label style="font-weight:800">Game PIN<input id="pinIn" inputmode="numeric" autocomplete="off" placeholder="6-digit PIN" maxlength="6"></label>
         <label style="font-weight:800">Your name<input id="nameIn" maxlength="20" autocomplete="nickname" placeholder="e.g. Grade 10 Bea"></label>
@@ -340,53 +356,102 @@ const show = (ids, on) => ids.forEach(i => $(i).classList.toggle('hide', !on));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_HOST = location.hash === '#host';
 
-/* ---------- sound (synthesised, no files) ---------- */
+/* ---------- sound (synthesised, no files) ----------
+   Browsers block audio until the person taps or clicks the page. We create the
+   audio engine on the first tap/click/key and "unlock" it on every later one. */
 const sfx = (() => {
-  let ac = null, on = true;
-  const ctx = () => { if (!ac) { try { ac = new (window.AudioContext||window.webkitAudioContext)(); } catch { return null; } } if (ac.state==='suspended') ac.resume(); return ac; };
-  addEventListener('pointerdown', ctx, {once:true}); addEventListener('keydown', ctx, {once:true});
-  function tone(f, d=.15, type='sine', v=.2, when=0, slide=0){
-    const a = on && ctx(); if (!a) return;
-    const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t+d);
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t+d);
-    o.connect(g).connect(a.destination); o.start(t); o.stop(t+d+.05);
+  let ac = null, on = true, master = null;
+  function ctx(){
+    if (!ac){
+      try { ac = new (window.AudioContext||window.webkitAudioContext)(); } catch { return null; }
+      master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
+    }
+    if (ac.state !== 'running') ac.resume().catch(()=>{});
+    return ac;
   }
-  function noise(d=.08, v=.25, when=0){
-    const a = on && ctx(); if (!a) return;
-    const b = a.createBuffer(1, a.sampleRate*d, a.sampleRate), ch = b.getChannelData(0);
+  function unlock(){
+    const a = ctx(); if (!a) return;
+    try { const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); } catch {}
+    readyCbs.splice(0).forEach(f => f());
+  }
+  const readyCbs = [];
+  ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev => addEventListener(ev, unlock, true));
+  const ok = () => on && ac && ac.state === 'running';
+  function tone(f, d=.15, type='sine', v=.2, when=0, slide=0, dest){
+    if (!ok()) return;
+    const a = ac, t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t+d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t+.01); g.gain.exponentialRampToValueAtTime(.0001, t+d);
+    o.connect(g).connect(dest || master); o.start(t); o.stop(t+d+.05);
+  }
+  function noise(d=.08, v=.25, when=0, hp=0, dest){
+    if (!ok()) return;
+    const a = ac, b = a.createBuffer(1, Math.max(1, Math.floor(a.sampleRate*d)), a.sampleRate), ch = b.getChannelData(0);
     for (let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1) * (1-i/ch.length);
     const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
-    f.type='lowpass'; f.frequency.value = 900; s.buffer = b; g.gain.value = v;
-    s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + when);
+    f.type = hp ? 'highpass' : 'lowpass'; f.frequency.value = hp || 900; s.buffer = b; g.gain.value = v;
+    s.connect(f).connect(g).connect(dest || master); s.start(a.currentTime + when);
   }
+  const bells = (v=.12, when=0, dest) => { noise(.12, v, when, 6000, dest); tone(2637, .12, 'sine', v*.25, when, 0, dest); tone(3520, .1, 'sine', v*.2, when+.02, 0, dest); };
+
+  /* background music: "Jingle Bells" chorus (James Lord Pierpont, 1857 — public domain) */
+  const N = {C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,C3:131,G3:196,F3:175,D3:147};
+  const B = .27;   // one beat (eighth-note feel)
+  const MEL = [
+    ['E5',1],['E5',1],['E5',2], ['E5',1],['E5',1],['E5',2], ['E5',1],['G5',1],['C5',1.5],['D5',.5], ['E5',4],
+    ['F5',1],['F5',1],['F5',1.5],['F5',.5], ['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5], ['E5',1],['D5',1],['D5',1],['E5',1], ['D5',2],['G5',2],
+    ['E5',1],['E5',1],['E5',2], ['E5',1],['E5',1],['E5',2], ['E5',1],['G5',1],['C5',1.5],['D5',.5], ['E5',4],
+    ['F5',1],['F5',1],['F5',1.5],['F5',.5], ['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5], ['G5',1],['G5',1],['F5',1],['D5',1], ['C5',4]];
+  const BASS = ['C3','G3','C3','G3','C3','G3','C3','G3','F3','C3','C3','G3','D3','G3','G3','D3','C3','G3','C3','G3','C3','G3','C3','G3','F3','C3','C3','G3','G3','D3','C3','G3'];
+  let musicOn = true, musicWanted = false, musicGain = null, loopT = null;
+  function playLoop(){
+    if (!musicWanted || !musicOn || !ok()){ loopT = setTimeout(playLoop, 500); return; }
+    if (!musicGain){ musicGain = ac.createGain(); musicGain.gain.value = .35; musicGain.connect(master); }
+    let t = 0;
+    for (const [n, len] of MEL){ tone(N[n], len*B*.9, 'triangle', .16, t, 0, musicGain); tone(N[n]*2, len*B*.5, 'sine', .03, t, 0, musicGain); t += len*B; }
+    BASS.forEach((n, i) => { tone(N[n], B*1.6, 'sine', .14, i*2*B, 0, musicGain); bells(.05, i*2*B + B, musicGain); });
+    loopT = setTimeout(playLoop, t*1000 + 300);
+  }
+  function stopNow(){
+    clearTimeout(loopT); loopT = null;
+    if (musicGain && ac){ const g = musicGain; g.gain.setTargetAtTime(.0001, ac.currentTime, .08); setTimeout(() => g.disconnect(), 400); musicGain = null; }
+  }
+
   return {
-    set on(v){ on = v; }, get on(){ return on; },
+    set on(v){ on = v; if (!v) stopNow(); else if (musicWanted && musicOn && !loopT) playLoop(); }, get on(){ return on; },
+    get running(){ return !!ac && ac.state === 'running'; },
+    unlock,
+    set music(v){ musicOn = v; if (!v) stopNow(); else if (musicWanted && !loopT) playLoop(); }, get music(){ return musicOn; },
+    musicPlay(){ musicWanted = true; if (!loopT) playLoop(); },
+    musicStop(){ musicWanted = false; stopNow(); },
     tick: () => tone(1100, .05, 'square', .06),
-    count: () => tone(523, .18, 'triangle', .25),
-    go: () => { tone(784, .12, 'triangle', .25); tone(1047, .3, 'triangle', .25, .1); },
-    blip: () => tone(880, .08, 'sine', .15, 0, 1320),
-    buzz: () => { tone(160, .5, 'sawtooth', .18); tone(120, .5, 'sawtooth', .14); },
-    reveal: () => { [523,659,784,1047].forEach((f,i) => tone(f, .25, 'triangle', .2, i*.08)); },
-    whoosh: () => tone(300, .35, 'sine', .15, 0, 1200),
-    drumroll: (secs=2) => { for (let t=0; t<secs; t+=.05) noise(.06, .12 + t/secs*.18, t); },
-    fanfare: () => { [[523,0],[659,.15],[784,.3],[1047,.45],[784,.7],[1047,.85]].forEach(([f,w]) => { tone(f, .35, 'triangle', .22, w); tone(f/2, .35, 'square', .05, w); }); },
-    cymbal: () => noise(.8, .35),
+    count: () => { tone(523, .2, 'triangle', .3); bells(.08); },
+    go: () => { tone(784, .12, 'triangle', .3); tone(1047, .35, 'triangle', .3, .1); bells(.15, .1); },
+    blip: () => { tone(1319, .1, 'sine', .15); tone(1760, .12, 'sine', .1, .06); },
+    buzz: () => { tone(180, .5, 'sawtooth', .16, 0, 110); tone(120, .5, 'square', .08); },
+    wrong: () => { tone(330, .18, 'triangle', .2); tone(247, .3, 'triangle', .2, .16); },
+    right: () => { [784, 988, 1319].forEach((f,i) => tone(f, .25, 'triangle', .22, i*.08)); bells(.18, .05); },
+    reveal: () => { [523,659,784,1047].forEach((f,i) => tone(f, .28, 'triangle', .22, i*.08)); bells(.2, .1); bells(.15, .35); },
+    whoosh: () => { tone(300, .35, 'sine', .14, 0, 1200); bells(.08, .2); },
+    drumroll: (secs=2) => { for (let t=0; t<secs; t+=.05) noise(.06, .12 + t/secs*.2, t); },
+    fanfare: () => { [[523,0],[659,.15],[784,.3],[1047,.45],[784,.7],[1047,.85]].forEach(([f,w]) => { tone(f, .38, 'triangle', .24, w); tone(f/2, .38, 'square', .05, w); }); for (let i=0;i<8;i++) bells(.18, i*.15); },
+    cymbal: () => { noise(.8, .35); bells(.2); },
   };
 })();
 
 /* ---------- confetti ---------- */
-const COLORS = ['#ffd23f','#ffffff','#1fa45a','#2b7de9','#ff8a00','#ff4b2b'];
+const COLORS = ['#f5c542','#ffffff','#1f8a4c','#e3122d','#f5c542','#ffffff'];
+const SHAPES = ['star','circle','star','square'];
 function burst(power=1){
   if (!window.confetti) return;
-  confetti({particleCount: Math.round(120*power), spread: 80, startVelocity: 45, origin:{y:.65}, colors:COLORS});
+  confetti({particleCount: Math.round(120*power), spread: 80, startVelocity: 45, origin:{y:.65}, colors:COLORS, shapes:SHAPES});
 }
 function sideCannons(ms=2500){
   if (!window.confetti) return;
   const end = Date.now() + ms;
   (function f(){
-    confetti({particleCount: 6, angle: 60, spread: 60, origin:{x:0, y:.7}, colors:COLORS});
-    confetti({particleCount: 6, angle: 120, spread: 60, origin:{x:1, y:.7}, colors:COLORS});
+    confetti({particleCount: 6, angle: 60, spread: 60, origin:{x:0, y:.7}, colors:COLORS, shapes:SHAPES});
+    confetti({particleCount: 6, angle: 120, spread: 60, origin:{x:1, y:.7}, colors:COLORS, shapes:SHAPES});
     if (Date.now() < end) requestAnimationFrame(f);
   })();
 }
@@ -394,11 +459,29 @@ function rain(ms=4000){
   if (!window.confetti) return;
   const end = Date.now() + ms;
   (function f(){
-    confetti({particleCount: 3, startVelocity: 0, ticks: 300, gravity: .7, origin:{x:Math.random(), y:-.05}, colors:COLORS, scalar: 1.2});
+    confetti({particleCount: 3, startVelocity: 0, ticks: 300, gravity: .7, origin:{x:Math.random(), y:-.05}, colors:COLORS, shapes:SHAPES, scalar: 1.2});
     if (Date.now() < end) requestAnimationFrame(f);
   })();
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- falling snow ---------- */
+(() => {
+  const cv = document.getElementById('snow'), g = cv.getContext('2d');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let W, H, flakes = [];
+  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; const n = Math.round(Math.min(140, W*H/9000)); flakes = Array.from({length:n}, () => ({x:Math.random()*W, y:Math.random()*H, r:1+Math.random()*3, s:.4+Math.random()*1.1, w:Math.random()*6.28})); };
+  size(); addEventListener('resize', size);
+  (function f(){
+    g.clearRect(0,0,W,H); g.fillStyle = 'rgba(255,255,255,.85)';
+    for (const p of flakes){
+      p.y += p.s; p.w += .02; p.x += Math.sin(p.w)*.5;
+      if (p.y > H+5){ p.y = -5; p.x = Math.random()*W; }
+      g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fill();
+    }
+    requestAnimationFrame(f);
+  })();
+})();
 
 /* ---------- name matching ---------- */
 const TITLES = new Set(['mr','mrs','ms','miss','dr','sir','maam','madam','mam','teacher','tchr','prof','coach','engr','atty','tita','tito','kuya','ate','fr']);
@@ -701,7 +784,10 @@ if (IS_HOST) {
 
   /* --- game flow --- */
   const game = {phase:'lobby', qi:0, order:null, secs:15, qStart:0, timer:null};
-  function screen(id){ ['hSetup','hReady','hPlay','hBoard','hFinal'].forEach(s => $(s).classList.toggle('hide', s!==id)); window.scrollTo(0,0); }
+  function screen(id){
+    ['hSetup','hReady','hPlay','hBoard','hFinal'].forEach(s => $(s).classList.toggle('hide', s!==id)); window.scrollTo(0,0);
+    if (id === 'hPlay' || id === 'hFinal') sfx.musicStop(); else sfx.musicPlay();   // quiet during questions and the winners reveal
+  }
 
   $('startBtn').onclick = () => {
     let list = photos.filter(p=>p.name.trim()).map(p => ({...p}));
@@ -732,7 +818,7 @@ if (IS_HOST) {
   /* 3-2-1 countdown before every question */
   async function startQuestion(){
     const ph = game.order[game.qi];
-    game.phase = 'countdown'; broadcast();
+    game.phase = 'countdown'; broadcast(); sfx.musicStop();
     const cd = $('cd'), n = $('cdN');
     $('cdQ').textContent = game.qi === game.order.length-1 ? 'Last question' : `Question ${game.qi+1} of ${game.order.length}`;
     $('cdRole').textContent = ph.role;
@@ -939,14 +1025,26 @@ if (IS_HOST) {
     }
     if (run !== finRun) return;
     game.phase = 'final'; broadcast();
+    setTimeout(() => { if (game.phase === 'final') sfx.musicPlay(); }, 3000);
     if (rk.length > 3) $('finalBoard').classList.remove('hide');
     $('finalBtns').classList.remove('hide');
   }
   $('replayBtn').onclick = () => finish();
-  try { sfx.on = localStorage.getItem('wtf-sound') !== 'off'; } catch {}
-  const paintSnd = () => { $('sndBtn').textContent = 'Sound: ' + (sfx.on ? 'on' : 'off'); $('sndBtn').setAttribute('aria-pressed', sfx.on); };
-  paintSnd();
-  $('sndBtn').onclick = () => { sfx.on = !sfx.on; paintSnd(); try { localStorage.setItem('wtf-sound', sfx.on ? 'on' : 'off'); } catch {} if (sfx.on) sfx.blip(); };
+  try { sfx.on = localStorage.getItem('wtf-sound') !== 'off'; sfx.music = localStorage.getItem('gw-music') !== 'off'; } catch {}
+  const paintSnd = () => {
+    const live = sfx.running;
+    $('sndBtn').textContent = !sfx.on ? 'Sound: off' : live ? 'Sound: on' : 'Click to enable sound';
+    $('sndBtn').classList.toggle('yel', sfx.on && !live); $('sndBtn').setAttribute('aria-pressed', sfx.on);
+    $('musBtn').textContent = 'Music: ' + (sfx.music ? 'on' : 'off'); $('musBtn').setAttribute('aria-pressed', sfx.music);
+  };
+  paintSnd(); setInterval(paintSnd, 1000);
+  $('sndBtn').onclick = () => {
+    if (sfx.on && !sfx.running){ sfx.unlock(); setTimeout(() => { paintSnd(); sfx.blip(); }, 150); return; }
+    sfx.on = !sfx.on; paintSnd(); try { localStorage.setItem('wtf-sound', sfx.on ? 'on' : 'off'); } catch {}
+    if (sfx.on) setTimeout(sfx.blip, 50);
+  };
+  $('musBtn').onclick = () => { sfx.music = !sfx.music; paintSnd(); try { localStorage.setItem('gw-music', sfx.music ? 'on' : 'off'); } catch {} };
+  sfx.musicPlay();
   $('againBtn').onclick = () => { finRun++; game.phase='lobby'; game.order=null; players.forEach(p=>{p.results=[];p.prevRank=null;}); screen('hSetup'); renderLobby(); broadcast(); };
 
   addEventListener('resize', () => { if (game.order && game.phase!=='lobby') layoutFrame(game.order[game.qi]); });
@@ -982,6 +1080,11 @@ else {
 
   let client = null, me = null, pin = null, st = null, tTimer = null, deadline = 0, joined = false, lastHost = 0;
   const pid = 'p' + token;
+  sfx.music = false;
+  try { sfx.on = localStorage.getItem('gw-psound') !== 'off'; } catch {}
+  const paintPs = () => $('pSnd').textContent = 'Sound: ' + (sfx.on ? 'on' : 'off');
+  paintPs();
+  $('pSnd').onclick = () => { sfx.on = !sfx.on; paintPs(); try { localStorage.setItem('gw-psound', sfx.on ? 'on' : 'off'); } catch {} if (sfx.on) setTimeout(sfx.blip, 50); };
   const SCREENS = ['pJoin','pWait','pCd','pAsk','pLocked','pResult'];
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
   let cdTimer = null, celebrated = '';
@@ -1055,9 +1158,9 @@ else {
       if (!$('pCd').classList.contains('hide') && $('pCd').dataset.q === String(d.q)) return;
       $('pCd').dataset.q = d.q;
       $('pCdQ').textContent = `Question ${d.q+1} of ${d.total} · ${d.role}`;
-      let n = 3; $('pCdN').textContent = n; go('pCd'); buzz(40);
+      let n = 3; $('pCdN').textContent = n; go('pCd'); buzz(40); sfx.count();
       clearInterval(cdTimer);
-      cdTimer = setInterval(() => { n--; if (n <= 0){ clearInterval(cdTimer); $('pCdN').textContent = 'Go'; } else { $('pCdN').textContent = n; buzz(40); } }, 850);
+      cdTimer = setInterval(() => { n--; if (n <= 0){ clearInterval(cdTimer); $('pCdN').textContent = 'Go'; sfx.go(); } else { $('pCdN').textContent = n; buzz(40); sfx.count(); } }, 850);
       return;
     }
     if (d.phase === 'podium'){ $('waitBig').textContent = 'And the winners are…'; $('waitSub').textContent = 'Look at the big screen for the top 3.'; go('pWait'); return; }
@@ -1090,8 +1193,8 @@ else {
       const key = d.q + ':' + (ok ? 1 : 0);
       if (celebrated !== key){
         celebrated = key;
-        if (ok){ burst(d.fastest ? 1.2 : .7); buzz([60,40,60]); }
-        else { $('resBox').classList.remove('shake'); void $('resBox').offsetWidth; $('resBox').classList.add('shake'); buzz(250); }
+        if (ok){ burst(d.fastest ? 1.2 : .7); buzz([60,40,60]); sfx.right(); }
+        else { $('resBox').classList.remove('shake'); void $('resBox').offsetWidth; $('resBox').classList.add('shake'); buzz(250); sfx.wrong(); }
       }
       return;
     }
@@ -1100,7 +1203,7 @@ else {
       $('waitBig').textContent = place ? `You won ${place} place` : (d.rank ? `You finished #${d.rank}` : 'Game over');
       $('waitSub').textContent = `${(d.score||0).toLocaleString()} points · ${d.correct} correct in ${d.time}s. Thanks for playing.`;
       go('pWait');
-      if (place && celebrated !== 'final'){ celebrated = 'final'; sideCannons(d.rank === 1 ? 4000 : 2000); buzz([100,60,100,60,200]); }
+      if (place && celebrated !== 'final'){ celebrated = 'final'; sideCannons(d.rank === 1 ? 4000 : 2000); buzz([100,60,100,60,200]); sfx.fanfare(); }
     }
   }
   let sentFor = -1, lastAnswer = '';
@@ -1109,7 +1212,7 @@ else {
     sentFor = st.q;
     const text = $('ansIn').value.trim();
     $('ansIn').blur();
-    $('lockedTxt').textContent = text || '(blank)'; go('pLocked');
+    $('lockedTxt').textContent = text || '(blank)'; go('pLocked'); sfx.blip();
     lastAnswer = text; sendUp({type:'answer', q:st.q, text});
   }
   $('ansForm').onsubmit = e => { e.preventDefault(); if ($('ansIn').value.trim()) submit(); };
